@@ -36,6 +36,7 @@ function replay(bars,p,ctx={}){
     if(ok&&p.trend200)ok=fin(s200[i])&&(x>0?c[i]>s200[i]:c[i]<s200[i]);
     if(ok&&p.volMult)ok=fin(vavg[i])&&vavg[i]>0&&bars[i].volume>=p.volMult*vavg[i];
     if(ok&&p.session&&ctx.inSession)ok=ctx.inSession(bars[i+1]?.time??0);
+    if(ok&&p.e50200)ok=fin(slow[i])&&fin(s200[i])&&(x>0?slow[i]>s200[i]:slow[i]<s200[i]);
     if(ok&&p.longOnly)ok=x>0;
     if(ok&&p.htf&&ctx.htfDir)ok=ctx.htfDir(bars[i].time)===x;
     if(pos&&x===-pos.d){pending={exit:true,enter:ok?x:0,unit:risk[i]};continue}
@@ -46,29 +47,19 @@ function replay(bars,p,ctx={}){
 function stats(tr){const n=tr.length;if(!n)return {n:0};const w=tr.filter(t=>t.net>0);const gp=w.reduce((a,t)=>a+t.net,0),gl=-tr.filter(t=>t.net<=0).reduce((a,t)=>a+t.net,0);
   let eq=0,peak=0,dd=0;for(const t of [...tr].sort((a,b)=>a.t-b.t)){eq+=t.net;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq)}
   return {n,win:+(w.length/n*100).toFixed(1),avg:+(tr.reduce((a,t)=>a+t.net,0)/n*100).toFixed(3),sum:+(tr.reduce((a,t)=>a+t.net,0)*100).toFixed(1),pf:gl>0?+(gp/gl).toFixed(2):null,gross_avg:+(tr.reduce((a,t)=>a+t.gross,0)/n*100).toFixed(3),dd_sum:+(dd*100).toFixed(1)}}
-const BASE={sl:1,tp1:1,tpPart:.5,be:true,rsiGate:50,trend200:false,volMult:0,session:false,longOnly:false,htf:false};
+const BASE={sl:1,tp1:1,tpPart:.5,be:true,rsiGate:50,trend200:false,volMult:0,session:false,longOnly:false,htf:false,e50200:false};
 const V={
   base:{},
-  trend200:{trend200:true},
-  htf4h:{htf:true},
-  sl15_tp15:{sl:1.5,tp1:1.5},
-  sl1_tp2:{tp1:2},
-  sl15_tp2:{sl:1.5,tp1:2},
-  sl2_tp3:{sl:2,tp1:3},
-  vol12:{volMult:1.2},
-  rsi55:{rsiGate:55},
-  session:{session:true},
-  long_only:{longOnly:true},
-  trend_sl15_tp2:{trend200:true,sl:1.5,tp1:2},
-  htf_sl15_tp2:{htf:true,sl:1.5,tp1:2},
-  htf_trend_sl15_tp2:{htf:true,trend200:true,sl:1.5,tp1:2},
-  trend_vol_sl15_tp2:{trend200:true,volMult:1.2,sl:1.5,tp1:2},
   htf_sl2_tp3:{htf:true,sl:2,tp1:3},
-  no_partial:{tp1:99},
+  htf_sl15_tp2:{htf:true,sl:1.5,tp1:2},
   htf_no_partial_sl2:{htf:true,tp1:99,sl:2},
-  trend_no_partial_sl2:{trend200:true,tp1:99,sl:2},
-  htf_trend_sl2_tp3:{htf:true,trend200:true,sl:2,tp1:3},
-  trend_sl2_tp3:{trend200:true,sl:2,tp1:3},
+  e50200:{e50200:true},
+  e50200_sl15_tp2:{e50200:true,sl:1.5,tp1:2},
+  e50200_sl2_tp3:{e50200:true,sl:2,tp1:3},
+  e50200_sl2_tp4:{e50200:true,sl:2,tp1:4},
+  e50200_sl25_tp3:{e50200:true,sl:2.5,tp1:3},
+  e50200_sl2_tp3_rsi55:{e50200:true,sl:2,tp1:3,rsiGate:55},
+  sl2_tp3:{sl:2,tp1:3},
 };
 const radar=await getJ(HUB+'/radar');
 const items=(radar?.items||[]).filter(x=>x.ranked&&(x.turnover_24h_usd||0)>=Number(process.env.MINTURN||3e5)).sort((a,b)=>(b.turnover_24h_usd||0)-(a.turnover_24h_usd||0)).slice(0,Number(process.env.MAXSYM||140));
