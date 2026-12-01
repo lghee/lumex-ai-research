@@ -2,6 +2,8 @@ name: diag stock candles (temporary)
 on:
   push:
     branches: [diag/stock-candles-20261127]
+permissions:
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -19,4 +21,5 @@ jobs:
           if w>800: im=im.resize((w//2,im.size[1]//2))
           im.save('$f'.replace('.png','.jpg'),quality=55)" 2>/dev/null || true; done
           ls -la | head -50
-          tar czf ../shots.tgz *.jpg && cd .. && echo "B64START" && base64 -w 0 shots.tgz && echo && echo "B64END"
+          git config user.name diag && git config user.email diag@users.noreply.github.com
+          git checkout -q --orphan diag-shots-20261201 && git rm -rq --cached . && git add *.jpg && git commit -qm shots && git push -qf origin diag-shots-20261201
