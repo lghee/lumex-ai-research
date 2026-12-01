@@ -22,4 +22,4 @@ jobs:
           im.save('$f'.replace('.png','.jpg'),quality=55)" 2>/dev/null || true; done
           ls -la | head -50
           git config user.name diag && git config user.email diag@users.noreply.github.com
-          git checkout -q --orphan diag-shots-20261201 && git rm -rq --cached . && git add *.jpg && git commit -qm shots && git push -qf origin diag-shots-20261201
+          git checkout -q --orphan diag-shots-20261201 && git reset -q && git add *.jpg && git commit -qm shots && git push -qf origin diag-shots-20261201
