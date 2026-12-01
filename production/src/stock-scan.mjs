@@ -15,9 +15,10 @@
  * The route is read by Core with the Worker bearer (PRO content is served by the site, not by a public URL). */
 import {parseKlines} from './paper-league.mjs';
 import {replay,ema,rsi,atr,MIN_BARS} from './paper-league-chartsig.mjs';
+import {parseKlineBars,storeCandles} from './stock-hub.mjs';
 
 const KEY='stock-scan/v1/state.json';
-export const BATCH=16,INTERVALS=['240','60'],LIMIT=300,KEEP_MS=6*3600000;
+export const BATCH=16,INTERVALS=['240','60'],LIMIT=500,KEEP_MS=6*3600000;   // 2026-12-01: 500 = the chart's candle store size
 const fin=x=>typeof x==='number'&&Number.isFinite(x);
 const r=(x,d=4)=>fin(x)?Number(x.toFixed(d)):null;
 
@@ -64,7 +65,13 @@ export async function stockScanTick(env,{now=Date.now(),fetchImpl=fetch}={}){
   const frame={'240':14400000,'60':3600000};
   // Bybit refuses some Worker edges; the second official host is tried before a symbol counts as failed
   const bars=async(sym,iv)=>{for(const host of ['api.bybit.com','api.bytick.com']){try{const res=await fetchImpl(`https://${host}/v5/market/kline?category=linear&symbol=${sym}&interval=${iv}&limit=${LIMIT}`,{headers:{accept:'application/json'},signal:AbortSignal.timeout(12000)});
-      if(!res.ok)continue;const rows=parseKlines(JSON.parse(await res.text()),frame[iv],now);if(rows&&rows.length)return rows;}catch{}}return null;};
+      if(!res.ok)continue;const raw=JSON.parse(await res.text());const rows=parseKlines(raw,frame[iv],now);
+      if(rows&&rows.length){
+        // 2026-12-01: keep the same bars in the chart's candle store (with the forming bar), so the stock chart and offline
+        // research read them even from edges Bybit refuses. One write per symbol·interval per pass (~20 min).
+        const all=parseKlineBars(raw?.result?.list,frame[iv],now);
+        if(all.length>=2)await storeCandles(bucket,sym,iv,{bars:all,host},now).catch(()=>{});
+        return rows;}}catch{}}return null;};
   let done=0,failed=0;
   for(const it of batch){
     const row=st.syms[it.symbol]||{};let any=false;
@@ -76,7 +83,8 @@ export async function stockScanTick(env,{now=Date.now(),fetchImpl=fetch}={}){
     row.ticker=it.ticker;row.slug=it.slug;row.name=it.name;row.type=it.type;row.turnover_24h_usd=it.turnover_24h_usd??null;row.last=it.last??null;row.change_24h_pct=it.change_24h_pct??null;
     st.syms[it.symbol]=row;
   }
-  st.cursor=done?(start+batch.length)%list.length:start;   // a run where every symbol failed (refused edge) retries the same batchst.updated_ms=now;st.last_batch={at_ms:now,done,failed,from:batch[0]?.symbol||null};
+  st.cursor=done?(start+batch.length)%list.length:start;   // a run where every symbol failed (refused edge) retries the same batch
+  st.updated_ms=now;st.last_batch={at_ms:now,done,failed,from:batch[0]?.symbol||null};   // 2026-12-01: these two were inside the comment above
   for(const [k,v] of Object.entries(st.syms))if(!v.at_ms||now-v.at_ms>KEEP_MS*4)delete st.syms[k];
   await bucket.put(KEY,JSON.stringify(st),{httpMetadata:{contentType:'application/json'}});
   return {ok:true,done,failed,cursor:st.cursor,total:list.length};

@@ -231,7 +231,7 @@ export async function fetchKline(fetchImpl,symbol,interval,now){
   }
   return {ok:false,error};
 }
-async function storeCandles(bucket,symbol,interval,got,now){
+export async function storeCandles(bucket,symbol,interval,got,now){
   await rput(bucket,candleKey(symbol,interval),{symbol,interval,fetched_ms:now,host:got.host,bars:got.bars});
 }
 async function markWanted(bucket,symbol,interval,now){

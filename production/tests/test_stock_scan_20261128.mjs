@@ -30,6 +30,11 @@ const fx=async url=>{calls++;const U=new URL(url),sym=U.searchParams.get('symbol
   return {ok:true,status:200,text:async()=>JSON.stringify({retCode:0,result:{list}})};};
 let r=await stockScanTick(env,{now:NOW,fetchImpl:fx});assert.equal(r.done+r.failed,BATCH);assert.equal(r.failed,1,'S3 failed (403)');assert.equal(r.cursor,BATCH);assert.equal(r.total,39);
 assert.equal(calls,BATCH*2+2,'two intervals per symbol (S3 tried on both hosts)');
+// 2026-12-01: the bars the scanner read are kept in the chart's candle store (forming bar included), the refused symbol has none
+{const k=JSON.parse(store.get('stock-hub/v1/candles/S0USDT/240.json'));assert.equal(k.symbol,'S0USDT');assert.equal(k.bars.length,bars.length,'all fetched bars kept');
+ assert.ok(k.bars.every(b=>'closed' in b)&&k.fetched_ms===NOW&&k.host==='api.bybit.com','candle-store format');assert.ok(store.has('stock-hub/v1/candles/S0USDT/60.json'));
+ assert.ok(!store.has('stock-hub/v1/candles/S3USDT/240.json'),'nothing stored for a refused symbol');
+ const st=JSON.parse(store.get('stock-scan/v1/state.json'));assert.equal(st.updated_ms,NOW,'updated_ms written (was inside a comment)');}
 let p=await scanPayload(env,NOW);assert.equal(p.status,200);assert.equal(p.body.count,BATCH-1,'failed symbol not listed');
 assert.ok(p.body.items[0].symbol==='S0USDT'&&p.body.items[0].h4&&p.body.items[0].h1,'turnover order, both intervals');
 assert.ok(!p.body.items.some(x=>x.symbol==='S5USDT'),'unranked never scanned');
