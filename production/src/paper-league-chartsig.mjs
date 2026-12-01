@@ -19,6 +19,14 @@
  */
 export const CHART_SYMBOLS=['BTCUSDT','ETHUSDT','SOLUSDT','XRPUSDT','DOGEUSDT','BNBUSDT','ADAUSDT','LINKUSDT','AVAXUSDT','SUIUSDT'];
 export const TP1_R=1,TP1_FRAC=0.5,SL_R=1,MIN_BARS=120;
+/** Rule knobs. COIN_RULE = the coin chart rule above (unchanged). STOCK_RULE (2026-12-01, stock section only):
+ * same entry, plus the trend must agree — EMA50 above EMA200 for a long, below for a short, on the same bars;
+ * stop 2 × ATR14, 1차 익절 at 3 × ATR14 (50 %), then the stop moves to the entry; the rest leaves on the opposite cross.
+ * Research (Bybit stock perps from our candle store, 96 symbols, fee 0.055 % + slippage 0.05 % per fill, first 2/3 of each
+ * series to choose, last 1/3 to check): 4H 2026-09-09→12-01 PF 0.89 → 2.68 (out-of-sample 0.44 → 2.03, 85 trades);
+ * 1H 2026-11-10→12-01 PF 0.81 → 3.33 (out-of-sample 0.71 → 2.07). Short history; research only, never shown as a record. */
+export const COIN_RULE=Object.freeze({id:'chart-v1',sl:SL_R,tp1:TP1_R,trend:false});
+export const STOCK_RULE=Object.freeze({id:'stock-v2',sl:2,tp1:3,trend:true});
 const fin=x=>typeof x==='number'&&Number.isFinite(x);
 
 /* Indicators exactly as the chart computes them (SMA-seeded EMA, Wilder RSI/ATR). */
@@ -35,13 +43,14 @@ export function atr(bars,p=14){const tr=bars.map((b,i)=>i===0?b.h-b.l:Math.max(b
 /** Replay the chart rule. bars: [{t,o,h,l,c}] closed, ascending.
  * Returns {events, open, next}: events as the chart draws them; open = position still held after the last bar;
  * next = what to do at the next open ({action:'enter'|'exit'|'reverse', side, unit}) when the newest bar fired. */
-export function replay(bars){
+export function replay(bars,rule=COIN_RULE){
   const out={events:[],open:null,next:null};
   if(!Array.isArray(bars)||bars.length<MIN_BARS)return out;
-  const c=bars.map(b=>b.c),fa=ema(c,20),sa=ema(c,50),r=rsi(c),a=atr(bars);
+  const c=bars.map(b=>b.c),fa=ema(c,20),sa=ema(c,50),r=rsi(c),a=atr(bars),la=rule.trend?ema(c,200):null;
+  const trendOk=(i,x)=>!rule.trend||(fin(sa[i])&&fin(la[i])&&(x>0?sa[i]>la[i]:sa[i]<la[i]));
   let pos=null,pending=null;const last=bars.length-1;
   const cross=i=>fin(fa[i-1])&&fin(sa[i-1])&&fin(fa[i])&&fin(sa[i])?(fa[i-1]<=sa[i-1]&&fa[i]>sa[i]?1:fa[i-1]>=sa[i-1]&&fa[i]<sa[i]?-1:0):0;
-  const open=(i,d,unit)=>{const e=bars[i].o;pos={d,e,unit,sl:e-d*SL_R*unit,tp1:e+d*TP1_R*unit,t1:false,rem:1,entry_t:bars[i].t,acc:0};
+  const open=(i,d,unit)=>{const e=bars[i].o;pos={d,e,unit,sl:e-d*rule.sl*unit,tp1:e+d*rule.tp1*unit,t1:false,rem:1,entry_t:bars[i].t,acc:0};
     out.events.push({t:bars[i].t,type:'entry',side:d>0?'long':'short',price:e,frac:1,sl:pos.sl,tp1:pos.tp1});};
   const close=(t,px,why)=>{const pnl=pos.d*(px/pos.e-1)*pos.rem;pos.acc+=pnl;
     out.events.push({t,type:why,side:pos.d>0?'long':'short',price:px,frac:pos.rem,result_pct:pos.acc*100});pos=null;};
@@ -61,7 +70,7 @@ export function replay(bars){
       }
     }
     const x=cross(i);if(!x||closedNow)continue; // a bar that stopped the trade opens nothing (as researched)
-    const agree=x>0?fin(r[i])&&r[i]>=50:fin(r[i])&&r[i]<=50,unit=a[i];
+    const agree=(x>0?fin(r[i])&&r[i]>=50:fin(r[i])&&r[i]<=50)&&trendOk(i,x),unit=a[i];
     if(pos&&x===-pos.d){ // opposite cross: exit the rest at the next open, reverse when RSI agrees
       const enter=agree&&fin(unit)&&unit>0?x:0;
       if(i===last)out.next={action:enter?'reverse':'exit',side:enter?(x>0?'long':'short'):null,unit:enter?unit:null,signal_t:b.t};
@@ -79,12 +88,12 @@ export function replay(bars){
 }
 
 /** What the account should hold for one coin after the newest closed bar. held = engine position side or null. */
-export function decideCoin(bars,held){
-  const rp=replay(bars);
+export function decideCoin(bars,held,rule=COIN_RULE){
+  const rp=replay(bars,rule);
   if(bars.length<MIN_BARS)return {error:'bars'};
   const close=bars.at(-1).c,n=rp.next;
   if(n&&(n.action==='enter'||n.action==='reverse'))
-    return {want:n.side,fresh:true,stop_pct:SL_R*n.unit/close,take_pct:TP1_R*n.unit/close,why:n.action==='reverse'?'반대 신호 · 방향 전환':'차트 신호 진입'};
+    return {want:n.side,fresh:true,stop_pct:rule.sl*n.unit/close,take_pct:rule.tp1*n.unit/close,why:n.action==='reverse'?'반대 신호 · 방향 전환':'차트 신호 진입'};
   if(n&&n.action==='exit')return {want:null,why:'반대 신호 · 나머지 청산'};
   if(rp.open&&held===rp.open.side)return {want:rp.open.side,fresh:false};
   return {want:null,why:rp.open?null:'차트 기준 포지션 없음'};
