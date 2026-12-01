@@ -13,10 +13,11 @@ const [def]=stockStrategies(pickBasket({items}));
 assert.equal(def.id,'stock-chart-4h');assert.equal(def.interval,'240');assert.equal(def.symbols.length,BASKET_SIZE);assert.match(def.symbols_label,/등 10종목$/);
 // a 4H series where EMA20 crosses above EMA50 on the newest closed bar with RSI ≥ 50 → enter long at the next open
 const H4=4*3600000,NOW=Date.parse('2026-11-30T08:02:00Z'),lastBar=Math.floor(NOW/H4)*H4-H4;
-import {replay} from '../src/paper-league-chartsig.mjs';
-// closes: a slow fall, then a rise; cut right at the first long signal so it is the newest closed bar
-const CLOSES=(()=>{const c=[];for(let i=0;i<180;i++)c.push(100-i*0.05);for(let i=0;i<60;i++)c.push(c.at(-1)+0.35);
-  const bars=c.map((x,i)=>({t:i,o:x,h:x+0.4,l:x-0.4,c:x}));const sig=replay(bars).events.find(e=>e.type==='signal'&&e.side==='long');return c.slice(0,sig.t+1);})();
+import {replay,STOCK_RULE} from '../src/paper-league-chartsig.mjs';
+// closes: a long rise (EMA50 above EMA200), a dip, then the rise resumes; cut right at the first long signal
+// after the dip so it is the newest closed bar (the stock rule needs the EMA50/EMA200 trend to agree)
+const CLOSES=(()=>{const c=[];for(let i=0;i<230;i++)c.push(60+i*0.1);for(let i=0;i<22;i++)c.push(c.at(-1)-0.35);for(let i=0;i<60;i++)c.push(c.at(-1)+0.35);
+  const bars=c.map((x,i)=>({t:i,o:x,h:x+0.4,l:x-0.4,c:x}));const sig=replay(bars,STOCK_RULE).events.find(e=>e.type==='signal'&&e.side==='long'&&e.t>=230);return c.slice(0,sig.t+1);})();
 function series(cross){const c=cross?CLOSES:CLOSES.map((_,i)=>100-i*0.05);const n=c.length;return c.map((x,i)=>[lastBar-(n-1-i)*H4,x,x+0.4,x-0.4,x,1000]);}
 let mode='cross';const calls=[];
 const fx=async url=>{calls.push(url);const U=new URL(url);const sym=U.searchParams.get('symbol');
@@ -39,7 +40,7 @@ assert.equal(Object.keys(st.accounts['stock-chart-4h'].positions).length,0,'noth
 r=await stockLeagueTick(env,{now:NOW,fetchImpl:fx});assert.equal(r.ok,true);
 st=get('stock-league/v1/state.json');const acc=st.accounts['stock-chart-4h'];
 assert.deepEqual(Object.keys(acc.positions),['S0USDT'],'only the symbol whose newest closed 4H bar crossed');
-const p=acc.positions.S0USDT;assert.equal(p.side,'long');assert.ok(p.stop<p.entry&&p.take>p.entry,'1R stop and 1R take');assert.equal(p.take_frac,0.5);assert.ok(Math.abs(p.qty*p.entry-1000)<5,'10% of 10,000 USDT');
+const p=acc.positions.S0USDT;assert.equal(p.side,'long');assert.ok(p.stop<p.entry&&p.take>p.entry,'stop below, take above');assert.ok(Math.abs((p.entry-p.stop)/(p.take-p.entry)-2/3)<1e-6,'stop 2 ATR, first take 3 ATR (stock rule)');assert.equal(p.take_frac,0.5);assert.ok(Math.abs(p.qty*p.entry-1000)<5,'10% of 10,000 USDT');
 assert.equal(r.ok,true);assert.equal(await stockLeagueTick(env,{now:NOW+60000,fetchImpl:fx}).then(x=>x.skipped),'recent_tick');
 // payloads
 let pl=await leaguePayload(env,NOW+60000);assert.equal(pl.status,200);assert.equal(pl.body.strategies[0].positions.length,1);assert.equal(pl.body.order_execution,false);

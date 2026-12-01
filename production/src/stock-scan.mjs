@@ -8,13 +8,14 @@
  *   breakout  close above the highest high (below the lowest low) of the 20 bars before it
  *   vtrade    the LUMEX chart's 가상 매매 rule replayed exactly as the stock chart and the AI 봇 주식 계좌 run it
  *             (paper-league-chartsig.mjs replay): a signal on the newest closed bar, the position it holds now
- *             (entry, stop, 1R target, whether the 50 % take is done) and the last closed trades with their prices.
+ *             (entry, stop, 1차 익절 target, whether the 50 % take is done) and the last closed trades with their prices.
+ *             2026-12-01: STOCK_RULE (trend filter EMA50/200, stop 2 ATR, 1차 익절 3 ATR).
  * Batches of BATCH symbols per run (the minute cron at :01 :03 :04 :06 … ), so one invocation stays small; a full pass
  * over ~170 symbols takes about 20 minutes. A symbol whose bars could not be read keeps its last result with its time;
  * results older than 6 hours are dropped from the payload. Nothing is estimated.
  * The route is read by Core with the Worker bearer (PRO content is served by the site, not by a public URL). */
 import {parseKlines} from './paper-league.mjs';
-import {replay,ema,rsi,atr,MIN_BARS} from './paper-league-chartsig.mjs';
+import {replay,ema,rsi,atr,MIN_BARS,STOCK_RULE} from './paper-league-chartsig.mjs';
 import {parseKlineBars,storeCandles} from './stock-hub.mjs';
 
 const KEY='stock-scan/v1/state.json';
@@ -31,7 +32,7 @@ export function analyse(bars){
   const trend=fin(a)&&fin(b)?(a>b&&close>a?'up':a<b&&close<a?'down':'mixed'):'mixed';
   const prev=bars.slice(n-20,n),avgV=prev.reduce((s,x)=>s+x.v,0)/prev.length;
   const hi=Math.max(...prev.map(x=>x.h)),lo=Math.min(...prev.map(x=>x.l));
-  const rp=replay(bars);
+  const rp=replay(bars,STOCK_RULE);
   // closed trades with their prices (entry → optional 50 % take → exit)
   const trades=[];let cur=null;
   for(const e of rp.events){
@@ -97,7 +98,7 @@ export async function scanPayload(env,now=Date.now()){
   const items=Object.entries(st.syms).filter(([,v])=>v.at_ms&&now-v.at_ms<=KEEP_MS&&(v.h4||v.h1)).map(([symbol,v])=>({symbol,...v}))
     .sort((a,b)=>(b.turnover_24h_usd??0)-(a.turnover_24h_usd??0));
   return {status:200,body:{ok:true,schema:'lumex_stock_scan_v1',updated_ms:st.updated_ms,last_batch:st.last_batch||null,intervals:{h4:'240',h1:'60'},
-    rule:'EMA20·50 교차 + RSI14 동의로 다음 봉 시가 진입, ATR14 1R 손절, 1R에서 50% 익절 후 손절을 진입가로, 나머지는 반대 교차에서 정리 (마감된 봉만)',
+    rule:'EMA20·50 교차 + RSI14 동의 + EMA50·200 추세 방향이 같을 때 다음 봉 시가 진입, 손절 ATR14 2배, 1차 익절 ATR14 3배에서 50% 정리 후 손절을 진입가로, 나머지는 반대 교차에서 정리 (마감된 봉만)',rule_id:STOCK_RULE.id,
     count:items.length,items,order_execution:false}};
 }
 /** Constant-time bearer check against the shared Worker token. */

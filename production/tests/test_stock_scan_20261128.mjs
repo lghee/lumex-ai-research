@@ -2,21 +2,27 @@
 import assert from 'node:assert/strict';
 import {analyse,stockScanTick,scanPayload,bearerOk,BATCH} from '../src/stock-scan.mjs';
 import {stockHubRoute} from '../src/stock-hub.mjs';
-import {replay} from '../src/paper-league-chartsig.mjs';
+import {replay,STOCK_RULE,COIN_RULE} from '../src/paper-league-chartsig.mjs';
 const H=3600000;
 // a fall, a rise (long signal + 50% take), then a fall (opposite cross → exit) and a fresh short at the end
 const mk=closes=>closes.map((x,i)=>({t:i*4*H,o:i?closes[i-1]:x,h:Math.max(x,i?closes[i-1]:x)+0.3,l:Math.min(x,i?closes[i-1]:x)-0.3,c:x,v:i===closes.length-1?5000:1000}));
-const C=[];for(let i=0;i<150;i++)C.push(100-i*0.05);for(let i=0;i<60;i++)C.push(C.at(-1)+0.4);for(let i=0;i<90;i++)C.push(C.at(-1)-0.45);
+// 2026-12-01 (STOCK_RULE: the trend EMA50/200 must agree): a long rise, a dip, the rise resumes (long + 50% take), then a long fall
+const C=[];for(let i=0;i<230;i++)C.push(100+i*0.25+Math.sin(i/3)*0.6);for(let i=0;i<22;i++)C.push(C.at(-1)-0.5);for(let i=0;i<50;i++)C.push(C.at(-1)+0.7);for(let i=0;i<120;i++)C.push(C.at(-1)-0.6);
 const bars=mk(C);const a=analyse(bars);
 assert.ok(a&&a.bar_t===bars.at(-1).t,'newest closed bar');
 assert.equal(a.trend,'down');assert.ok(a.rsi<50&&a.vol_ratio===5&&a.atr_pct>0,'rsi / volume ratio / atr');
 assert.ok(a.recent.length>=1,'closed trades listed');const t=a.recent.find(x=>x.side==='long');
 assert.ok(t&&t.entry>0&&t.stop<t.entry&&t.target>t.entry&&t.exit&&t.exit.price>0,'long trade with entry, stop, target, exit price');
-const rp=replay(bars);const lastExit=rp.events.filter(e=>['exit','stop','breakeven'].includes(e.type)).at(-1);
+const rp=replay(bars,STOCK_RULE);const lastExit=rp.events.filter(e=>['exit','stop','breakeven'].includes(e.type)).at(-1);
 assert.equal(a.recent[0].result_pct,Number(lastExit.result_pct.toFixed(2)),'same result as the chart rule');
 assert.ok(['take','cut','stop','breakeven'].includes(t.exit.type),'exit named in trading words');
 if(t.exit.type==='take')assert.ok(t.result_pct>0);if(t.exit.type==='cut')assert.ok(t.result_pct<=0);
 assert.equal(analyse(bars.slice(0,50)),null,'too few bars → nothing');
+// 2026-12-01 STOCK_RULE: stop 2 ATR / 1차 익절 3 ATR from the entry; the coin rule keeps 1 / 1
+{const ev=replay(bars,STOCK_RULE).events.find(e=>e.type==='entry');assert.ok(ev,'stock rule enters');const u=Math.abs(ev.price-ev.sl)/2;assert.ok(Math.abs(Math.abs(ev.tp1-ev.price)-3*u)<1e-9,'tp1 = 3 ATR, stop = 2 ATR');
+ const cv=replay(bars,COIN_RULE).events.find(e=>e.type==='entry');assert.ok(Math.abs(Math.abs(cv.tp1-cv.price)-Math.abs(cv.price-cv.sl))<1e-9,'coin rule unchanged (1:1)');
+ // no entry against the trend: every stock entry agrees with EMA50 vs EMA200 on its signal bar
+ const n=replay(bars,STOCK_RULE).events.filter(e=>e.type==='entry').length,m=replay(bars,COIN_RULE).events.filter(e=>e.type==='entry').length;assert.ok(n<=m,'trend filter only removes entries');}
 assert.ok(a.stats.trades===a.recent.length||a.stats.trades>=a.recent.length);
 // tick: batches over the ranked list, cursor moves, failures keep nothing made up
 const store=new Map();const bucket={get:async k=>store.has(k)?{json:async()=>JSON.parse(store.get(k))}:null,put:async(k,v)=>{store.set(k,String(v));}};

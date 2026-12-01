@@ -14,7 +14,7 @@
  * The account starts at 10,000 USDT on its own start date. No backtest number is stored or shown.
  */
 import {makeMarket,newAccount,runStrategy,markEquity,summarize,START_USDT,TAKER} from './paper-league.mjs';
-import {decideCoin,MIN_BARS,TP1_FRAC} from './paper-league-chartsig.mjs';
+import {decideCoin,MIN_BARS,TP1_FRAC,STOCK_RULE} from './paper-league-chartsig.mjs';
 
 const ROOT='stock-league/v1/';
 const STATE=ROOT+'state.json',HIST=ROOT+'history/',STATUS=ROOT+'status.json';
@@ -29,13 +29,13 @@ export function stockStrategies(basket){
   return [{id:'stock-chart-4h',origin:'new',tier:'advanced',ai:false,name:'주식 차트 신호 4H',family:'루멕스 주식 차트 가상 매매 신호 추종(롱·숏)',risk:'균형형',kind:'trend',
     interval:'240',interval_label:'4H',symbols_label:label,symbols:syms,resize:false,
     summary:'루멕스 주식 차트의 4시간봉 가상 매매 신호를 그대로 따라갑니다. 1차 익절에서 절반을 정리하고 손절을 진입가로 올린 뒤, 나머지는 반대 신호까지 들고 갑니다.',
-    rules:['진입: 4시간봉 마감 때 EMA20이 EMA50을 위로(아래로) 넘고 RSI14가 50 이상(이하)이면 다음 봉 시가에 롱(숏)','손절: 진입가에서 ATR14 1배','1차 익절: ATR14 1배 도달 시 50% 익절, 손절을 진입가로 이동','나머지 50%: 반대 신호에 청산, RSI가 맞으면 반대 방향 진입','종목별 자금 10%, 10종목 합계 1배 이하'],
+    rules:['진입: 4시간봉 마감 때 EMA20이 EMA50을 위로(아래로) 넘고 RSI14가 50 이상(이하)이며 EMA50이 EMA200 위(아래)일 때 다음 봉 시가에 롱(숏)','손절: 진입가에서 ATR14 2배','1차 익절: ATR14 3배 도달 시 50% 익절, 손절을 진입가로 이동','나머지 50%: 반대 신호에 청산, RSI와 추세가 맞으면 반대 방향 진입','규칙 변경: 2026-12-01부터 추세 조건·손절 2배·1차 익절 3배 (그 전 거래는 이전 규칙)','종목별 자금 10%, 10종목 합계 1배 이하'],
     async decide({market,acc}){
       const target=[],diag={},missing=[];let ok=0,exitWhy=null;
       for(const s of syms){
         const bars=await market.bars(s,'240',1000);
         if(!bars||bars.length<MIN_BARS){diag[s]={error:'bars'};missing.push(s);continue;}
-        const held=acc?.positions?.[s]?.side||null,d=decideCoin(bars.map(b=>({t:b.t,o:b.o,h:b.h,l:b.l,c:b.c})),held);
+        const held=acc?.positions?.[s]?.side||null,d=decideCoin(bars.map(b=>({t:b.t,o:b.o,h:b.h,l:b.l,c:b.c})),held,STOCK_RULE);
         if(d.error){diag[s]={error:d.error};missing.push(s);continue;}
         ok++;diag[s]={want:d.want,fresh:!!d.fresh};
         if(d.why&&held&&!d.want)exitWhy=d.why;
