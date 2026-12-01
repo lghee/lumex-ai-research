@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const HUB='https://lumex-ai-research2.kpiplus195.workers.dev/stock-hub/v1';
 const COST=0.00105; // per fill (fee 0.055% + slip 0.05%)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function getJ(u){for(let k=0;k<3;k++){try{const r=await fetch(u,{headers:{'user-agent':'lumex-research'}});const j=await r.json().catch(()=>null);if(r.ok&&j)return j;if(r.status===503){await sleep(20000);continue}return j}catch(e){await sleep(3000)}}return null}
+async function getJ(u){for(let k=0;k<2;k++){try{const r=await fetch(u,{headers:{'user-agent':'lumex-research'},signal:AbortSignal.timeout(30000)});const j=await r.json().catch(()=>null);if(r.ok&&j)return j;if(r.status===503){await sleep(3000);continue}return j}catch(e){await sleep(2000)}}return null}
 const fin=Number.isFinite;
 /* exact copies of the chart's indicator math (stock-studies-0830.js) */
 const ema=(v,n)=>{const k=2/(n+1);let e=null;const o=[];for(let i=0;i<v.length;i++){if(i<n-1){o.push(null);continue}
@@ -64,24 +64,28 @@ const V={
   htf_trend_sl15_tp2:{htf:true,trend200:true,sl:1.5,tp1:2},
   trend_vol_sl15_tp2:{trend200:true,volMult:1.2,sl:1.5,tp1:2},
   htf_sl2_tp3:{htf:true,sl:2,tp1:3},
+  no_partial:{tp1:99},
+  htf_no_partial_sl2:{htf:true,tp1:99,sl:2},
+  trend_no_partial_sl2:{trend200:true,tp1:99,sl:2},
+  htf_trend_sl2_tp3:{htf:true,trend200:true,sl:2,tp1:3},
   trend_sl2_tp3:{trend200:true,sl:2,tp1:3},
 };
 const radar=await getJ(HUB+'/radar');
-const items=(radar?.items||[]).filter(x=>x.ranked&&(x.turnover_24h_usd||0)>=1e6).sort((a,b)=>(b.turnover_24h_usd||0)-(a.turnover_24h_usd||0)).slice(0,Number(process.env.MAXSYM||140));
+const items=(radar?.items||[]).filter(x=>x.ranked&&(x.turnover_24h_usd||0)>=Number(process.env.MINTURN||3e5)).sort((a,b)=>(b.turnover_24h_usd||0)-(a.turnover_24h_usd||0)).slice(0,Number(process.env.MAXSYM||140));
 console.log('symbols',items.length);
 const data={};let miss=[];
-async function load(sym,iv){const j=await getJ(`${HUB}/candles?symbol=${sym}&interval=${iv}`);if(!j?.ok||!Array.isArray(j.bars))return null;
+async function load(sym,iv){const j=await getJ(`${HUB}/candles?symbol=${sym}&interval=${iv}&prefer=store`);if(!j?.ok||!Array.isArray(j.bars))return null;
   return {bars:j.bars.filter(b=>b.closed!==false).map(b=>({time:Math.floor(b.t/1000),open:b.o,high:b.h,low:b.l,close:b.c,volume:b.v})),sessions:j.regular_sessions||[]}}
-for(const [k,x] of items.entries()){
-  const [h4,h1]=await Promise.all([load(x.symbol,'240'),load(x.symbol,'60')]);
-  if(!h4||!h1)miss.push(x.symbol);data[x.symbol]={ticker:x.ticker,type:x.type,turn:x.turnover_24h_usd,h4,h1};
-  if(k%10===9)console.log('loaded',k+1);await sleep(250);
+for(let k=0;k<items.length;k+=6){
+  await Promise.all(items.slice(k,k+6).map(async x=>{const [h4,h1]=await Promise.all([load(x.symbol,'240'),load(x.symbol,'60')]);
+    if(!h4||!h1)miss.push(x.symbol);data[x.symbol]={ticker:x.ticker,type:x.type,turn:x.turnover_24h_usd,h4,h1};}));
+  console.log('loaded',Math.min(k+6,items.length),'missing',miss.length);
 }
 // second pass for warming symbols
 for(const s of miss){await sleep(1500);const [h4,h1]=await Promise.all([load(s,'240'),load(s,'60')]);if(h4)data[s].h4=h4;if(h1)data[s].h1=h1}
 const out={generated:new Date().toISOString(),cost_per_fill_pct:COST*100,symbols:0,bars:{},variants:{}};
 for(const iv of ['h4','h1']){
-  out.variants[iv]={};let nsym=0,first=Infinity,lastT=0;
+  out.loaded={symbols:Object.keys(data).length,missing:miss.length};out.variants[iv]={};let nsym=0,first=Infinity,lastT=0;
   const per={};
   for(const [sym,d] of Object.entries(data)){
     const B=d[iv];if(!B||B.bars.length<120)continue;nsym++;first=Math.min(first,B.bars[0].time);lastT=Math.max(lastT,B.bars.at(-1).time);
@@ -97,10 +101,11 @@ for(const iv of ['h4','h1']){
   out.bars[iv]={symbols:nsym,from:new Date(first*1000).toISOString(),to:new Date(lastT*1000).toISOString()};
   for(const [name,x] of Object.entries(per)){out.variants[iv][name]={all:stats(x.all),in_sample:stats(x.is),out_of_sample:stats(x.oos),
     by_type:{stock:stats(x.all.filter(t=>data[t.sym].type!=='ETF')),etf:stats(x.all.filter(t=>data[t.sym].type==='ETF'))},
-    exits:Object.fromEntries(['tp','sl','be','exit'].map(k=>[k,x.all.filter(t=>t.type===k).length]))}}
+    exits:Object.fromEntries(['tp','sl','be','exit'].map(k=>[k,x.all.filter(t=>t.type===k).length])),
+    symbols_positive:(()=>{const m={};for(const t of x.all)m[t.sym]=(m[t.sym]||0)+t.net;const v=Object.values(m);return v.length?+(v.filter(z=>z>0).length/v.length*100).toFixed(0):null})()}}
   out.symbols=Math.max(out.symbols,nsym);
 }
 fs.mkdirSync('out',{recursive:true});fs.writeFileSync('out/rule_research.json',JSON.stringify(out,null,1));
-const lines=[];for(const iv of ['h4','h1']){lines.push(`## ${iv} ${JSON.stringify(out.bars[iv])}`);lines.push('variant | n | win% | avg net% | PF | IS PF | OOS PF | OOS n | OOS avg%');
-  for(const [k,v] of Object.entries(out.variants[iv]))lines.push(`${k} | ${v.all.n} | ${v.all.win} | ${v.all.avg} | ${v.all.pf} | ${v.in_sample.pf} | ${v.out_of_sample.pf} | ${v.out_of_sample.n} | ${v.out_of_sample.avg}`)}
+const lines=[];for(const iv of ['h4','h1']){lines.push(`## ${iv} ${JSON.stringify(out.bars[iv])}`);lines.push('variant | n | win% | avg net% | PF | IS PF | OOS PF | OOS n | OOS avg% | sym+%');
+  for(const [k,v] of Object.entries(out.variants[iv]))lines.push(`${k} | ${v.all.n} | ${v.all.win} | ${v.all.avg} | ${v.all.pf} | ${v.in_sample.pf} | ${v.out_of_sample.pf} | ${v.out_of_sample.n} | ${v.out_of_sample.avg} | ${v.symbols_positive}`)}
 fs.writeFileSync('out/rule_research.md',lines.join('\n'));console.log(lines.join('\n'));
