@@ -1,0 +1,18 @@
+name: diag stock rule research (temporary)
+on:
+  push:
+    branches: [diag/stock-rule-research-20261201]
+permissions:
+  contents: write
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '20'}
+      - run: |
+          node .github/diag/rule_research.mjs
+          git config user.name diag && git config user.email diag@users.noreply.github.com
+          cp -r out /tmp/out && git checkout -q --orphan diag-rule-data-20261201 && git reset -q && rm -rf ./* .github && cp /tmp/out/* . && git add *.json *.md && git commit -qm data && git push -qf origin diag-rule-data-20261201
