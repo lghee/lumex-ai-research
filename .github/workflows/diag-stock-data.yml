@@ -1,0 +1,17 @@
+name: diag stock data (temporary)
+on:
+  push:
+    branches: [diag/stock-data-20261201]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python .github/diag/stock_data.py
+          git config user.name diag && git config user.email diag@users.noreply.github.com
+          cp -r out /tmp/out && git checkout -q --orphan diag-data-20261201 && git reset -q && rm -rf ./* .github && cp /tmp/out/* . && git add *.json && git commit -qm data && git push -qf origin diag-data-20261201
