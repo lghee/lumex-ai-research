@@ -19,6 +19,7 @@ import {replay,ema,rsi,atr,MIN_BARS,STOCK_RULE} from './paper-league-chartsig.mj
 import {parseKlineBars,storeCandles} from './stock-hub.mjs';
 
 const KEY='stock-scan/v1/state.json';
+export const STATUS_KEY='stock-scan/v1/status.json';   // 2026-12-01 site monitor
 export const BATCH=16,INTERVALS=['240','60'],LIMIT=500,KEEP_MS=6*3600000;   // 2026-12-01: 500 = the chart's candle store size
 const fin=x=>typeof x==='number'&&Number.isFinite(x);
 const r=(x,d=4)=>fin(x)?Number(x.toFixed(d)):null;
@@ -88,6 +89,9 @@ export async function stockScanTick(env,{now=Date.now(),fetchImpl=fetch}={}){
   st.updated_ms=now;st.last_batch={at_ms:now,done,failed,from:batch[0]?.symbol||null};   // 2026-12-01: these two were inside the comment above
   for(const [k,v] of Object.entries(st.syms))if(!v.at_ms||now-v.at_ms>KEEP_MS*4)delete st.syms[k];
   await bucket.put(KEY,JSON.stringify(st),{httpMetadata:{contentType:'application/json'}});
+  // small status for the site monitor (the state above holds every row)
+  const prevStatus=await read(STATUS_KEY).catch(()=>null);
+  await bucket.put(STATUS_KEY,JSON.stringify({updated_ms:now,last_batch:st.last_batch,last_ok_ms:done?now:(prevStatus?.last_ok_ms||null),rows:Object.keys(st.syms).length}),{httpMetadata:{contentType:'application/json'}}).catch(()=>{});
   return {ok:true,done,failed,cursor:st.cursor,total:list.length};
 }
 
