@@ -1,7 +1,7 @@
 // Phase 113 주식 선물: universe split by symbolType, radar, US sessions (NYSE 2026–2028), close capture,
 // candles route, and the coin top-50 never containing a TradFi contract. Mocked Bybit (QA 예시 prices).
 import assert from 'node:assert/strict';
-import {usSession,lastClosedSession,regularSessions,etToMs,tradingDay,buildUniverse,buildRadar,closeDue,collectStockHub,
+import {usSession,lastClosedSession,regularSessions,etToMs,tradingDay,buildUniverse,buildRadar,closeDue,collectStockHub,cleanName,
   stockHubRoute,candlesFor,isTradfi,MIN_TURNOVER_USD} from '../src/stock-hub.mjs';
 import {normalizeTop50} from '../src/pro-top50.mjs';
 
@@ -84,4 +84,8 @@ const c=await candlesFor(env,'NVDAUSDT','60',{fetchImpl:fx,now:Date.parse('2026-
 assert.equal(c.status,200);assert.equal(c.body.bars.length,60);assert.ok(c.body.bars.every((b,i,a)=>!i||b.t>a[i-1].t),'ascending');
 assert.equal(c.body.bars.at(-1).closed,true);assert.deepEqual(c.body.regular_sessions,[[Date.parse('2026-11-30T14:30:00Z'),Date.parse('2026-11-30T21:00:00Z')]],'60 hourly bars from Saturday: one regular session (Mon)');
 [st,j]=await get('nope');assert.equal(st,404);
+// 2026-12-01: contract words are not part of the company name
+assert.equal(cleanName('Broadcom Inc Derivatives','AVGO'),'Broadcom Inc');assert.equal(cleanName('ProShares Ultra VIX Short-Term Futures ETF','UVXY'),'ProShares Ultra VIX Short-Term Futures ETF');
+assert.equal(cleanName('  ','X'),'X');
+const u2=buildUniverse(inst,[{symbol:'NVDAUSDT',fullName:'NVIDIA Corporation Derivatives'}],1);assert.equal(u2.stocks.find(x=>x.ticker==='NVDA').name,'NVIDIA Corporation');
 console.log('stock hub 20261127: all checks passed');

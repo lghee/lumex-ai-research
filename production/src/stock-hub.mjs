@@ -74,6 +74,11 @@ export function regularSessions(fromMs,toMs){
 /* ───────── universe ───────── */
 const typeOf=v=>String(v||'').trim().toLowerCase();
 export function isTradfi(row){return TRADFI_TYPES.includes(typeOf(row?.symbolType));}
+/** 2026-12-01: Bybit fullName sometimes carries the contract word ("Broadcom Inc Derivatives"). Keep the company name only. Pure. */
+export function cleanName(name,ticker){
+  const t=String(name||'').replace(/\s+(Derivatives?|Perpetual|Perp|Tokenized|xStock)\s*$/i,'').replace(/\s{2,}/g,' ').trim();
+  return t||String(ticker||'');
+}
 /** instruments-info pages + summary names → {tradfi:[symbols], stocks:[{symbol,ticker,name,type,region,...}]}. Pure. */
 export function buildUniverse(instrumentRows,summaryRows,now){
   const names=new Map();
@@ -89,7 +94,7 @@ export function buildUniverse(instrumentRows,summaryRows,now){
     const nm=names.get(symbol)||{};
     const ticker=(String(r.underlyingTicker||'')||nm.ticker||String(r.baseCoin||'')).toUpperCase().replace(/[^A-Z0-9.]/g,'').slice(0,12);
     if(!ticker)continue;
-    stocks.push({symbol,ticker,slug:ticker.toLowerCase().replace(/\./g,'-'),name:nm.full||String(r.displayName||ticker).slice(0,80),
+    stocks.push({symbol,ticker,slug:ticker.toLowerCase().replace(/\./g,'-'),name:cleanName(nm.full||String(r.displayName||ticker).slice(0,80),ticker),
       type:type==='etf'?'ETF':'주식',region:'US',tick:String(r.priceFilter?.tickSize||''),qty_step:String(r.lotSizeFilter?.qtyStep||''),
       max_leverage:n(r.leverageFilter?.maxLeverage,1,1000),launch_ms:n(r.launchTime,1e12,4e12)});
   }
