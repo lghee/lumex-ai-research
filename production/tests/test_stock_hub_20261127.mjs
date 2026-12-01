@@ -88,4 +88,11 @@ assert.equal(c.body.bars.at(-1).closed,true);assert.deepEqual(c.body.regular_ses
 assert.equal(cleanName('Broadcom Inc Derivatives','AVGO'),'Broadcom Inc');assert.equal(cleanName('ProShares Ultra VIX Short-Term Futures ETF','UVXY'),'ProShares Ultra VIX Short-Term Futures ETF');
 assert.equal(cleanName('  ','X'),'X');
 const u2=buildUniverse(inst,[{symbol:'NVDAUSDT',fullName:'NVIDIA Corporation Derivatives'}],1);assert.equal(u2.stocks.find(x=>x.ticker==='NVDA').name,'NVIDIA Corporation');
+// 2026-12-01: prefer=store serves a stored copy older than FRESH (within MAX_AGE) without calling Bybit
+{const st=new Map();const bk={get:async k=>st.has(k)?{json:async()=>JSON.parse(st.get(k))}:null,put:async(k,v)=>{st.set(k,String(v));}};
+ const T0=1795000000000;st.set('stock-hub/v1/universe.json',JSON.stringify({stocks:[{symbol:'NVDAUSDT',ticker:'NVDA',name:'NVIDIA'}]}));
+ st.set('stock-hub/v1/candles/NVDAUSDT/240.json',JSON.stringify({symbol:'NVDAUSDT',interval:'240',fetched_ms:T0,bars:[{t:T0-8*14400000,o:1,h:2,l:1,c:2,v:1},{t:T0-4*14400000,o:2,h:3,l:2,c:3,v:1}]}));
+ let called=0;const never=async()=>{called++;throw new Error('no');};
+ const r1=await candlesFor({MARKET_DATA:bk},'NVDAUSDT','240',{fetchImpl:never,now:T0+3600000,preferStore:true});assert.equal(r1.status,200);assert.equal(r1.body.origin,'store');assert.equal(called,0,'no Bybit call');
+ const r2=await candlesFor({MARKET_DATA:bk},'NVDAUSDT','240',{fetchImpl:never,now:T0+3600000});assert.equal(r2.status,200);assert.ok(called>0,'default still tries live first when stale');}
 console.log('stock hub 20261127: all checks passed');
