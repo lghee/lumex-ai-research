@@ -1,0 +1,2703 @@
+{
+"AAL": {
+"ticker": "AAL",
+"type": "주식",
+"name": "American Airlines Group",
+"cik": "0000006201",
+"sic": "4512",
+"sicDescription": "Air Transportation, Scheduled",
+"secName": "American Airlines Group Inc.",
+"category": "Large accelerated filer"
+},
+"AAOI": {
+"ticker": "AAOI",
+"type": "주식",
+"name": "Applied Optoelectronics Inc",
+"cik": "0001158114",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "APPLIED OPTOELECTRONICS, INC.",
+"category": "Large accelerated filer"
+},
+"AAPL": {
+"ticker": "AAPL",
+"type": "주식",
+"name": "Apple",
+"cik": "0000320193",
+"sic": "3571",
+"sicDescription": "Electronic Computers",
+"secName": "Apple Inc.",
+"category": "Large accelerated filer"
+},
+"ABBV": {
+"ticker": "ABBV",
+"type": "주식",
+"name": "AbbVie Inc",
+"cik": "0001551152",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "AbbVie Inc.",
+"category": "Large accelerated filer"
+},
+"ACN": {
+"ticker": "ACN",
+"type": "주식",
+"name": "Accenture plc",
+"cik": "0001467373",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "Accenture plc",
+"category": "Large accelerated filer"
+},
+"ADBE": {
+"ticker": "ADBE",
+"type": "주식",
+"name": "Adobe Inc",
+"cik": "0000796343",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "ADOBE INC.",
+"category": "Large accelerated filer"
+},
+"ADI": {
+"ticker": "ADI",
+"type": "주식",
+"name": "Analog Devices",
+"cik": "0000006281",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "ANALOG DEVICES INC",
+"category": "Large accelerated filer"
+},
+"AEHR": {
+"ticker": "AEHR",
+"type": "주식",
+"name": "Aehr Test Systems",
+"cik": "0001040470",
+"sic": "3825",
+"sicDescription": "Instruments For Meas & Testing of  Electricity & Elec Signals",
+"secName": "AEHR TEST SYSTEMS",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"AGPU": {
+"ticker": "AGPU",
+"type": "주식",
+"name": "Axe Compute Inc",
+"cik": "0001446159",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "AXE COMPUTE INC.",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"AKAM": {
+"ticker": "AKAM",
+"type": "주식",
+"name": "Akamai Technologies Inc",
+"cik": "0001086222",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "AKAMAI TECHNOLOGIES INC",
+"category": "Large accelerated filer"
+},
+"ALAB": {
+"ticker": "ALAB",
+"type": "주식",
+"name": "Astera Labs Inc",
+"cik": "0001736297",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "Astera Labs, Inc.",
+"category": "Large accelerated filer"
+},
+"AMAT": {
+"ticker": "AMAT",
+"type": "주식",
+"name": "Applied Materials",
+"cik": "0000006951",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "APPLIED MATERIALS INC /DE",
+"category": "Large accelerated filer"
+},
+"AMC": {
+"ticker": "AMC",
+"type": "주식",
+"name": "AMC Entertainment",
+"cik": "0001411579",
+"sic": "7830",
+"sicDescription": "Services-Motion Picture Theaters",
+"secName": "AMC ENTERTAINMENT HOLDINGS, INC.",
+"category": "Large accelerated filer"
+},
+"AMD": {
+"ticker": "AMD",
+"type": "주식",
+"name": "Advanced Micro Devices",
+"cik": "0000002488",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "ADVANCED MICRO DEVICES INC",
+"category": "Large accelerated filer"
+},
+"AMDL": {
+"ticker": "AMDL",
+"type": "ETF",
+"name": "GraniteShares 2x Long AMD Daily ETF",
+"cik": null
+},
+"AMGN": {
+"ticker": "AMGN",
+"type": "주식",
+"name": "Amgen",
+"cik": "0000318154",
+"sic": "2836",
+"sicDescription": "Biological Products, (No Diagnostic Substances)",
+"secName": "AMGEN INC",
+"category": "Large accelerated filer"
+},
+"AMZN": {
+"ticker": "AMZN",
+"type": "주식",
+"name": "Amazon",
+"cik": "0001018724",
+"sic": "5961",
+"sicDescription": "Retail-Catalog & Mail-Order Houses",
+"secName": "AMAZON COM INC",
+"category": "Large accelerated filer"
+},
+"AMZU": {
+"ticker": "AMZU",
+"type": "주식",
+"name": "Direxion Daily AMZN Bull 2X ETF",
+"cik": null
+},
+"ANDD": {
+"ticker": "ANDD",
+"type": "ETF",
+"name": "Leverage Shares 2x Short Anthropic Daily ETF",
+"cik": null
+},
+"ANET": {
+"ticker": "ANET",
+"type": "주식",
+"name": "Arista Networks",
+"cik": "0001596532",
+"sic": "3576",
+"sicDescription": "Computer Communications Equipment",
+"secName": "Arista Networks, Inc.",
+"category": "Large accelerated filer"
+},
+"ANT": {
+"ticker": "ANT",
+"type": "주식",
+"name": "Anthropic",
+"cik": "0002130357",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Anthropic, PBC",
+"category": ""
+},
+"ANTA": {
+"ticker": "ANTA",
+"type": "주식",
+"name": "Antalpha Platform Holding Co",
+"cik": "0002044255",
+"sic": "6221",
+"sicDescription": "Commodity Contracts Brokers & Dealers",
+"secName": "Antalpha Platform Holding Co",
+"category": "Non-accelerated filer<br>Emerging growth company"
+},
+"APLD": {
+"ticker": "APLD",
+"type": "주식",
+"name": "Applied Digital Corp",
+"cik": "0001144879",
+"sic": "7374",
+"sicDescription": "Services-Computer Processing & Data Preparation",
+"secName": "Applied Digital Corp.",
+"category": "Large accelerated filer"
+},
+"APP": {
+"ticker": "APP",
+"type": "주식",
+"name": "AppLovin",
+"cik": "0001751008",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "AppLovin Corp",
+"category": "Large accelerated filer"
+},
+"ARKK": {
+"ticker": "ARKK",
+"type": "ETF",
+"name": "ARK Innovation ETF",
+"cik": null
+},
+"ARM": {
+"ticker": "ARM",
+"type": "주식",
+"name": "Arm Holdings Plc",
+"cik": "0001973239",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "ARM HOLDINGS PLC /UK",
+"category": "Large accelerated filer"
+},
+"ARTY": {
+"ticker": "ARTY",
+"type": "ETF",
+"name": "iShares Future AI Tech ETF",
+"cik": null
+},
+"ASML": {
+"ticker": "ASML",
+"type": "주식",
+"name": "ASML Holding NV",
+"cik": "0000937966",
+"sic": "3559",
+"sicDescription": "Special Industry Machinery, NEC",
+"secName": "ASML HOLDING NV",
+"category": "Large accelerated filer"
+},
+"ASTS": {
+"ticker": "ASTS",
+"type": "주식",
+"name": "AST SpaceMobile",
+"cik": "0001780312",
+"sic": "4899",
+"sicDescription": "Communications Services, NEC",
+"secName": "AST SpaceMobile, Inc.",
+"category": "Large accelerated filer"
+},
+"AVGO": {
+"ticker": "AVGO",
+"type": "주식",
+"name": "Broadcom Inc Derivatives",
+"cik": "0001730168",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "Broadcom Inc.",
+"category": "Large accelerated filer"
+},
+"AXP": {
+"ticker": "AXP",
+"type": "주식",
+"name": "American Express Co",
+"cik": "0000004962",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "AMERICAN EXPRESS CO",
+"category": "Large accelerated filer"
+},
+"AXTI": {
+"ticker": "AXTI",
+"type": "주식",
+"name": "AXT Inc",
+"cik": "0001051627",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "AXT INC",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"BA": {
+"ticker": "BA",
+"type": "주식",
+"name": "Boeing Co",
+"cik": "0000012927",
+"sic": "3721",
+"sicDescription": "Aircraft",
+"secName": "BOEING CO",
+"category": "Large accelerated filer"
+},
+"BABA": {
+"ticker": "BABA",
+"type": "주식",
+"name": "Alibaba Group Holding Ltd",
+"cik": "0001577552",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "Alibaba Group Holding Ltd",
+"category": "Large accelerated filer"
+},
+"BAC": {
+"ticker": "BAC",
+"type": "주식",
+"name": "Bank Of America",
+"cik": "0000070858",
+"sic": "6021",
+"sicDescription": "National Commercial Banks",
+"secName": "BANK OF AMERICA CORP /DE/",
+"category": "Large accelerated filer"
+},
+"BB": {
+"ticker": "BB",
+"type": "주식",
+"name": "BlackBerry Ltd",
+"cik": "0001070235",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "BLACKBERRY Ltd",
+"category": "Large accelerated filer"
+},
+"BE": {
+"ticker": "BE",
+"type": "주식",
+"name": "Bloom Energy Corp",
+"cik": "0001664703",
+"sic": "3620",
+"sicDescription": "Electrical Industrial Apparatus",
+"secName": "Bloom Energy Corp",
+"category": "Large accelerated filer"
+},
+"BIIB": {
+"ticker": "BIIB",
+"type": "주식",
+"name": "Biogen Inc",
+"cik": "0000875045",
+"sic": "2836",
+"sicDescription": "Biological Products, (No Diagnostic Substances)",
+"secName": "BIOGEN INC.",
+"category": "Large accelerated filer"
+},
+"BITO": {
+"ticker": "BITO",
+"type": "ETF",
+"name": "ProShares Bitcoin ETF",
+"cik": null
+},
+"BKNG": {
+"ticker": "BKNG",
+"type": "주식",
+"name": "Booking Holdings Inc",
+"cik": "0001075531",
+"sic": "4700",
+"sicDescription": "Transportation Services",
+"secName": "Booking Holdings Inc.",
+"category": "Large accelerated filer"
+},
+"BMNR": {
+"ticker": "BMNR",
+"type": "주식",
+"name": "BitMine Immersion Technologies",
+"cik": "0001829311",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "BITMINE IMMERSION TECHNOLOGIES, INC.",
+"category": "<br>Emerging growth company"
+},
+"BMNU": {
+"ticker": "BMNU",
+"type": "ETF",
+"name": "TREX 2X Long BMNR Daily Target ETF",
+"cik": null
+},
+"BNC": {
+"ticker": "BNC",
+"type": "주식",
+"name": "CEA Industries Inc",
+"cik": "0001482541",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "BNB Standard Corp",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"BOT": {
+"ticker": "BOT",
+"type": "주식",
+"name": "Robostrategy Inc",
+"cik": "0002081119",
+"sic": "",
+"sicDescription": "",
+"secName": "RoboStrategy, Inc.",
+"category": ""
+},
+"BRK.B": {
+"ticker": "BRK.B",
+"type": "주식",
+"name": "Berkshire Hathaway Class B",
+"cik": "0001067983",
+"sic": "6331",
+"sicDescription": "Fire, Marine & Casualty Insurance",
+"secName": "BERKSHIRE HATHAWAY INC",
+"category": "Large accelerated filer"
+},
+"BSP": {
+"ticker": "BSP",
+"type": "주식",
+"name": "Bending Spoons SpA",
+"cik": "0002004711",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Bending Spoons S.p.A.",
+"category": ""
+},
+"BTDR": {
+"ticker": "BTDR",
+"type": "주식",
+"name": "Bitdeer Technologies Group",
+"cik": "0001899123",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Bitdeer Technologies Group",
+"category": "Large accelerated filer"
+},
+"BWET": {
+"ticker": "BWET",
+"type": "ETF",
+"name": "Breakwave Tanker Shipping ETF",
+"cik": "0001610940",
+"sic": "6221",
+"sicDescription": "Commodity Contracts Brokers & Dealers",
+"secName": "Amplify Commodity Trust",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"BX": {
+"ticker": "BX",
+"type": "주식",
+"name": "Blackstone",
+"cik": "0001393818",
+"sic": "6282",
+"sicDescription": "Investment Advice",
+"secName": "Blackstone Inc.",
+"category": "Large accelerated filer"
+},
+"C": {
+"ticker": "C",
+"type": "주식",
+"name": "Citigroup Inc",
+"cik": "0000831001",
+"sic": "6021",
+"sicDescription": "National Commercial Banks",
+"secName": "CITIGROUP INC",
+"category": "Large accelerated filer"
+},
+"CAT": {
+"ticker": "CAT",
+"type": "주식",
+"name": "Caterpillar",
+"cik": "0000018230",
+"sic": "3531",
+"sicDescription": "Construction Machinery & Equip",
+"secName": "CATERPILLAR INC",
+"category": "Large accelerated filer"
+},
+"CBRS": {
+"ticker": "CBRS",
+"type": "주식",
+"name": "Cerebras Systems",
+"cik": "0002021728",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "Cerebras Systems Inc.",
+"category": "Non-accelerated filer<br>Emerging growth company"
+},
+"CEG": {
+"ticker": "CEG",
+"type": "주식",
+"name": "Constellation Energy",
+"cik": "0001868275",
+"sic": "4911",
+"sicDescription": "Electric Services",
+"secName": "Constellation Energy Corp",
+"category": "Large accelerated filer"
+},
+"CGNX": {
+"ticker": "CGNX",
+"type": "주식",
+"name": "Cognex Corporation",
+"cik": "0000851205",
+"sic": "3823",
+"sicDescription": "Industrial Instruments For Measurement, Display, and Control",
+"secName": "COGNEX CORP",
+"category": "Large accelerated filer"
+},
+"CIEN": {
+"ticker": "CIEN",
+"type": "주식",
+"name": "Ciena Corp",
+"cik": "0000936395",
+"sic": "3661",
+"sicDescription": "Telephone & Telegraph Apparatus",
+"secName": "CIENA CORP",
+"category": "Large accelerated filer"
+},
+"CIFR": {
+"ticker": "CIFR",
+"type": "주식",
+"name": "Cipher Mining",
+"cik": "0001819989",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Cipher Digital Inc.",
+"category": "Large accelerated filer"
+},
+"CLSK": {
+"ticker": "CLSK",
+"type": "주식",
+"name": "Cleanspark Inc",
+"cik": "0000827876",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "CLEANSPARK, INC.",
+"category": "Large accelerated filer"
+},
+"COHR": {
+"ticker": "COHR",
+"type": "주식",
+"name": "Coherent",
+"cik": "0000820318",
+"sic": "3827",
+"sicDescription": "Optical Instruments & Lenses",
+"secName": "COHERENT CORP.",
+"category": "Large accelerated filer"
+},
+"COIN": {
+"ticker": "COIN",
+"type": "주식",
+"name": "Coinbase Global",
+"cik": "0001679788",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Coinbase Global, Inc.",
+"category": "Large accelerated filer"
+},
+"CONL": {
+"ticker": "CONL",
+"type": "ETF",
+"name": "GraniteShares 2x Long COIN Daily ETF",
+"cik": null
+},
+"CORZ": {
+"ticker": "CORZ",
+"type": "주식",
+"name": "Core Scientific Inc",
+"cik": "0001839341",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Core Scientific, Inc./tx",
+"category": "Large accelerated filer"
+},
+"COST": {
+"ticker": "COST",
+"type": "주식",
+"name": "Costco Wholesale Corp",
+"cik": "0000909832",
+"sic": "5331",
+"sicDescription": "Retail-Variety Stores",
+"secName": "COSTCO WHOLESALE CORP /NEW",
+"category": "Large accelerated filer"
+},
+"CRCL": {
+"ticker": "CRCL",
+"type": "주식",
+"name": "Circle Internet Group Inc",
+"cik": "0001876042",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Circle Internet Group, Inc.",
+"category": "Non-accelerated filer"
+},
+"CRDO": {
+"ticker": "CRDO",
+"type": "주식",
+"name": "Credo Technology Group Holding Ltd",
+"cik": "0001807794",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "Credo Technology Group Holding Ltd",
+"category": "Large accelerated filer"
+},
+"CRM": {
+"ticker": "CRM",
+"type": "주식",
+"name": "Salesforce Inc",
+"cik": "0001108524",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Salesforce, Inc.",
+"category": "Large accelerated filer"
+},
+"CRML": {
+"ticker": "CRML",
+"type": "주식",
+"name": "Critical Metals Corp",
+"cik": "0001951089",
+"sic": "1000",
+"sicDescription": "Metal Mining",
+"secName": "Critical Metals Corp.",
+"category": "Accelerated filer<br>Emerging growth company"
+},
+"CRWD": {
+"ticker": "CRWD",
+"type": "주식",
+"name": "CrowdStrike Holdings Inc",
+"cik": "0001535527",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "CrowdStrike Holdings, Inc.",
+"category": "Large accelerated filer"
+},
+"CRWV": {
+"ticker": "CRWV",
+"type": "주식",
+"name": "CoreWeave Inc",
+"cik": "0001769628",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "CoreWeave, Inc.",
+"category": "Non-accelerated filer"
+},
+"CSCO": {
+"ticker": "CSCO",
+"type": "주식",
+"name": "Cisco Systems",
+"cik": "0000858877",
+"sic": "3576",
+"sicDescription": "Computer Communications Equipment",
+"secName": "CISCO SYSTEMS, INC.",
+"category": "Large accelerated filer"
+},
+"CVNA": {
+"ticker": "CVNA",
+"type": "주식",
+"name": "Carvana Co",
+"cik": "0001690820",
+"sic": "5500",
+"sicDescription": "Retail-Auto Dealers & Gasoline Stations",
+"secName": "CARVANA CO.",
+"category": "Large accelerated filer"
+},
+"CVX": {
+"ticker": "CVX",
+"type": "주식",
+"name": "Chevron Corp",
+"cik": "0000093410",
+"sic": "2911",
+"sicDescription": "Petroleum Refining",
+"secName": "CHEVRON CORP",
+"category": "Large accelerated filer"
+},
+"CYPH": {
+"ticker": "CYPH",
+"type": "주식",
+"name": "Cypherpunk Technologies Inc",
+"cik": "0001509745",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "CYPHERPUNK TECHNOLOGIES INC.",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"DDOG": {
+"ticker": "DDOG",
+"type": "주식",
+"name": "Datadog Inc",
+"cik": "0001561550",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Datadog, Inc.",
+"category": "Large accelerated filer"
+},
+"DELL": {
+"ticker": "DELL",
+"type": "주식",
+"name": "Dell Technologies",
+"cik": "0001571996",
+"sic": "3571",
+"sicDescription": "Electronic Computers",
+"secName": "Dell Technologies Inc.",
+"category": "Large accelerated filer"
+},
+"DIS": {
+"ticker": "DIS",
+"type": "주식",
+"name": "Walt Disney Co",
+"cik": "0001744489",
+"sic": "7990",
+"sicDescription": "Services-Miscellaneous Amusement & Recreation",
+"secName": "Walt Disney Co",
+"category": "Large accelerated filer"
+},
+"DJT": {
+"ticker": "DJT",
+"type": "주식",
+"name": "Trump Media Technology Group Corp",
+"cik": "0001849635",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Trump Media & Technology Group Corp.",
+"category": "Large accelerated filer"
+},
+"DKNG": {
+"ticker": "DKNG",
+"type": "주식",
+"name": "DraftKings Inc",
+"cik": "0001883685",
+"sic": "7990",
+"sicDescription": "Services-Miscellaneous Amusement & Recreation",
+"secName": "DraftKings Inc.",
+"category": "Large accelerated filer"
+},
+"DRAM": {
+"ticker": "DRAM",
+"type": "ETF",
+"name": "Roundhill Memory ETF",
+"cik": null
+},
+"DUOL": {
+"ticker": "DUOL",
+"type": "주식",
+"name": "Duolingo Inc",
+"cik": "0001562088",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Duolingo, Inc.",
+"category": "Large accelerated filer"
+},
+"EBAY": {
+"ticker": "EBAY",
+"type": "주식",
+"name": "Ebay",
+"cik": "0001065088",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "EBAY INC",
+"category": "Large accelerated filer"
+},
+"EIDO": {
+"ticker": "EIDO",
+"type": "ETF",
+"name": "iShares MSCI Indonesia ETF",
+"cik": null
+},
+"EQT": {
+"ticker": "EQT",
+"type": "주식",
+"name": "EQT Corporation",
+"cik": "0000033213",
+"sic": "1311",
+"sicDescription": "Crude Petroleum & Natural Gas",
+"secName": "EQT Corp",
+"category": "Large accelerated filer"
+},
+"ETN": {
+"ticker": "ETN",
+"type": "주식",
+"name": "Eaton Corporation",
+"cik": "0001551182",
+"sic": "3590",
+"sicDescription": "Misc Industrial & Commercial Machinery & Equipment",
+"secName": "Eaton Corp plc",
+"category": "Large accelerated filer"
+},
+"EWJ": {
+"ticker": "EWJ",
+"type": "ETF",
+"name": "iShares MSCI Japan ETF",
+"cik": null
+},
+"EWT": {
+"ticker": "EWT",
+"type": "ETF",
+"name": "iShares MSCI Taiwan ETF",
+"cik": null
+},
+"EWY": {
+"ticker": "EWY",
+"type": "ETF",
+"name": "iShares MSCI South Korea ETF",
+"cik": null
+},
+"EWZ": {
+"ticker": "EWZ",
+"type": "ETF",
+"name": "Ishares Msci Brazil ETF",
+"cik": null
+},
+"EWZS": {
+"ticker": "EWZS",
+"type": "ETF",
+"name": "iShares MSCI Brazil SmallCap ETF",
+"cik": null
+},
+"FISV": {
+"ticker": "FISV",
+"type": "주식",
+"name": "Fiserv Inc",
+"cik": "0000798354",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "FISERV INC",
+"category": "Large accelerated filer"
+},
+"FLEX": {
+"ticker": "FLEX",
+"type": "주식",
+"name": "Flex Ltd",
+"cik": "0000866374",
+"sic": "3672",
+"sicDescription": "Printed Circuit Boards",
+"secName": "FLEX LTD.",
+"category": "Large accelerated filer"
+},
+"FLNC": {
+"ticker": "FLNC",
+"type": "주식",
+"name": "Fluence Energy Inc",
+"cik": "0001868941",
+"sic": "3690",
+"sicDescription": "Miscellaneous Electrical Machinery, Equipment & Supplies",
+"secName": "Fluence Energy, Inc.",
+"category": "Large accelerated filer"
+},
+"FLY": {
+"ticker": "FLY",
+"type": "주식",
+"name": "Firefly Aerospace Inc",
+"cik": "0001860160",
+"sic": "3760",
+"sicDescription": "Guided Missiles & Space Vehicles & Parts",
+"secName": "Firefly Aerospace Inc.",
+"category": "Non-accelerated filer<br>Emerging growth company"
+},
+"FN": {
+"ticker": "FN",
+"type": "주식",
+"name": "Fabrinet",
+"cik": "0001408710",
+"sic": "3661",
+"sicDescription": "Telephone & Telegraph Apparatus",
+"secName": "Fabrinet",
+"category": "Large accelerated filer"
+},
+"FORM": {
+"ticker": "FORM",
+"type": "주식",
+"name": "FormFactor Inc",
+"cik": "0001039399",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "FORMFACTOR INC",
+"category": "Large accelerated filer"
+},
+"FUTU": {
+"ticker": "FUTU",
+"type": "주식",
+"name": "Futu Holdings",
+"cik": "0001754581",
+"sic": "6211",
+"sicDescription": "Security Brokers, Dealers & Flotation Companies",
+"secName": "Futu Holdings Ltd",
+"category": "Large accelerated filer"
+},
+"FWDI": {
+"ticker": "FWDI",
+"type": "주식",
+"name": "Forward Industries Inc",
+"cik": "0000038264",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Forward Industries, Inc.",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"GDX": {
+"ticker": "GDX",
+"type": "ETF",
+"name": "VanEck Gold Miners ETF",
+"cik": null
+},
+"GE": {
+"ticker": "GE",
+"type": "주식",
+"name": "GE Aerospace",
+"cik": "0000040545",
+"sic": "3600",
+"sicDescription": "Electronic & Other Electrical Equipment (No Computer Equip)",
+"secName": "GENERAL ELECTRIC CO",
+"category": "Large accelerated filer"
+},
+"GEV": {
+"ticker": "GEV",
+"type": "주식",
+"name": "GE Vernova Inc",
+"cik": "0001996810",
+"sic": "3600",
+"sicDescription": "Electronic & Other Electrical Equipment (No Computer Equip)",
+"secName": "GE Vernova Inc.",
+"category": "Large accelerated filer"
+},
+"GILD": {
+"ticker": "GILD",
+"type": "주식",
+"name": "Gilead Sciences Inc",
+"cik": "0000882095",
+"sic": "2836",
+"sicDescription": "Biological Products, (No Diagnostic Substances)",
+"secName": "GILEAD SCIENCES, INC.",
+"category": "Large accelerated filer"
+},
+"GLW": {
+"ticker": "GLW",
+"type": "주식",
+"name": "Corning Inc",
+"cik": "0000024741",
+"sic": "3357",
+"sicDescription": "Drawing & Insulating of  Nonferrous Wire",
+"secName": "CORNING INC /NY",
+"category": "Large accelerated filer"
+},
+"GLXY": {
+"ticker": "GLXY",
+"type": "주식",
+"name": "Galaxy Digital Inc",
+"cik": "0001859392",
+"sic": "6211",
+"sicDescription": "Security Brokers, Dealers & Flotation Companies",
+"secName": "Galaxy Digital Inc.",
+"category": "Non-accelerated filer"
+},
+"GME": {
+"ticker": "GME",
+"type": "주식",
+"name": "GameStop Corp",
+"cik": "0001326380",
+"sic": "5734",
+"sicDescription": "Retail-Computer & Computer Software Stores",
+"secName": "GameStop Corp.",
+"category": "Large accelerated filer"
+},
+"GOOGL": {
+"ticker": "GOOGL",
+"type": "주식",
+"name": "Alphabet Class A",
+"cik": "0001652044",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Alphabet Inc.",
+"category": "Large accelerated filer"
+},
+"GPRO": {
+"ticker": "GPRO",
+"type": "주식",
+"name": "GoPro Inc",
+"cik": "0001500435",
+"sic": "3861",
+"sicDescription": "Photographic Equipment & Supplies",
+"secName": "GoPro, Inc.",
+"category": "Accelerated filer<br>Smaller reporting company"
+},
+"GRAL": {
+"ticker": "GRAL",
+"type": "주식",
+"name": "GRAIL Inc",
+"cik": "0001699031",
+"sic": "8071",
+"sicDescription": "Services-Medical Laboratories",
+"secName": "GRAIL, Inc.",
+"category": "Non-accelerated filer<br>Emerging growth company"
+},
+"GS": {
+"ticker": "GS",
+"type": "주식",
+"name": "Goldman Sachs",
+"cik": "0000886982",
+"sic": "6211",
+"sicDescription": "Security Brokers, Dealers & Flotation Companies",
+"secName": "GOLDMAN SACHS GROUP INC",
+"category": "Large accelerated filer"
+},
+"GTLB": {
+"ticker": "GTLB",
+"type": "주식",
+"name": "GitLab Inc",
+"cik": "0001653482",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Gitlab Inc.",
+"category": "Large accelerated filer"
+},
+"HD": {
+"ticker": "HD",
+"type": "주식",
+"name": "Home Depot Inc",
+"cik": "0000354950",
+"sic": "5211",
+"sicDescription": "Retail-Lumber & Other Building Materials Dealers",
+"secName": "HOME DEPOT, INC.",
+"category": "Large accelerated filer"
+},
+"HIMS": {
+"ticker": "HIMS",
+"type": "주식",
+"name": "Hims & Hers Health",
+"cik": "0001773751",
+"sic": "8011",
+"sicDescription": "Services-Offices & Clinics of  Doctors of  Medicine",
+"secName": "Hims & Hers Health, Inc.",
+"category": "Large accelerated filer"
+},
+"HOOD": {
+"ticker": "HOOD",
+"type": "주식",
+"name": "Robinhood Markets",
+"cik": "0001783879",
+"sic": "6211",
+"sicDescription": "Security Brokers, Dealers & Flotation Companies",
+"secName": "Robinhood Markets, Inc.",
+"category": "Large accelerated filer"
+},
+"HPE": {
+"ticker": "HPE",
+"type": "주식",
+"name": "Hewlett Packard Enterprise Co",
+"cik": "0001645590",
+"sic": "3570",
+"sicDescription": "Computer & office Equipment",
+"secName": "Hewlett Packard Enterprise Co",
+"category": "Large accelerated filer"
+},
+"HUT": {
+"ticker": "HUT",
+"type": "주식",
+"name": "Hut 8 Corp",
+"cik": "0001964789",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Hut 8 Corp.",
+"category": "Large accelerated filer"
+},
+"IBIT": {
+"ticker": "IBIT",
+"type": "ETF",
+"name": "iShares Bitcoin Trust ETF",
+"cik": "0001980994",
+"sic": "6221",
+"sicDescription": "Commodity Contracts Brokers & Dealers",
+"secName": "iShares Bitcoin Trust ETF",
+"category": "Large accelerated filer"
+},
+"IBKR": {
+"ticker": "IBKR",
+"type": "주식",
+"name": "Interactive Brokers Group",
+"cik": "0001381197",
+"sic": "6211",
+"sicDescription": "Security Brokers, Dealers & Flotation Companies",
+"secName": "Interactive Brokers Group, Inc.",
+"category": "Large accelerated filer"
+},
+"IBM": {
+"ticker": "IBM",
+"type": "주식",
+"name": "IBM",
+"cik": "0000051143",
+"sic": "3570",
+"sicDescription": "Computer & office Equipment",
+"secName": "INTERNATIONAL BUSINESS MACHINES CORP",
+"category": "Large accelerated filer"
+},
+"IGV": {
+"ticker": "IGV",
+"type": "ETF",
+"name": "iShares Expanded Tech Software ETF",
+"cik": null
+},
+"INFQ": {
+"ticker": "INFQ",
+"type": "주식",
+"name": "Infleqtion Inc",
+"cik": "0002007825",
+"sic": "7374",
+"sicDescription": "Services-Computer Processing & Data Preparation",
+"secName": "Infleqtion, Inc.",
+"category": "Non-accelerated filer<br>Emerging growth company"
+},
+"INTC": {
+"ticker": "INTC",
+"type": "주식",
+"name": "Intel",
+"cik": "0000050863",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "INTEL CORP",
+"category": "Large accelerated filer"
+},
+"INTU": {
+"ticker": "INTU",
+"type": "주식",
+"name": "Intuit Inc",
+"cik": "0000896878",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "INTUIT INC.",
+"category": "Large accelerated filer"
+},
+"INTW": {
+"ticker": "INTW",
+"type": "ETF",
+"name": "GraniteShares 2x Long INTC Daily ETF",
+"cik": null
+},
+"IONQ": {
+"ticker": "IONQ",
+"type": "주식",
+"name": "IonQ Inc",
+"cik": "0001824920",
+"sic": "7373",
+"sicDescription": "Services-Computer Integrated Systems Design",
+"secName": "IonQ, Inc.",
+"category": "Large accelerated filer"
+},
+"IREN": {
+"ticker": "IREN",
+"type": "주식",
+"name": "IREN Ltd",
+"cik": "0001878848",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "IREN Ltd",
+"category": "Large accelerated filer"
+},
+"ISRG": {
+"ticker": "ISRG",
+"type": "주식",
+"name": "Intuitive Surgical Inc",
+"cik": "0001035267",
+"sic": "3842",
+"sicDescription": "Orthopedic, Prosthetic & Surgical Appliances & Supplies",
+"secName": "INTUITIVE SURGICAL INC",
+"category": "Large accelerated filer"
+},
+"IWM": {
+"ticker": "IWM",
+"type": "ETF",
+"name": "iShares Russell 2000 ETF",
+"cik": null
+},
+"JD": {
+"ticker": "JD",
+"type": "주식",
+"name": "JD Com Inc",
+"cik": "0001549802",
+"sic": "5990",
+"sicDescription": "Retail-Retail Stores, NEC",
+"secName": "JD.com, Inc.",
+"category": "Large accelerated filer"
+},
+"JNJ": {
+"ticker": "JNJ",
+"type": "주식",
+"name": "Johnson Johnson",
+"cik": "0000200406",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "JOHNSON & JOHNSON",
+"category": "Large accelerated filer"
+},
+"JPM": {
+"ticker": "JPM",
+"type": "주식",
+"name": "JPMorgan Chase & Co",
+"cik": "0000019617",
+"sic": "6021",
+"sicDescription": "National Commercial Banks",
+"secName": "JPMORGAN CHASE & CO",
+"category": "Large accelerated filer"
+},
+"KLAC": {
+"ticker": "KLAC",
+"type": "주식",
+"name": "KLA Corp",
+"cik": "0000319201",
+"sic": "3827",
+"sicDescription": "Optical Instruments & Lenses",
+"secName": "KLA CORP",
+"category": "Large accelerated filer"
+},
+"KO": {
+"ticker": "KO",
+"type": "주식",
+"name": "Coca-Cola",
+"cik": "0000021344",
+"sic": "2080",
+"sicDescription": "Beverages",
+"secName": "COCA COLA CO",
+"category": "Large accelerated filer"
+},
+"KORU": {
+"ticker": "KORU",
+"type": "ETF",
+"name": "Direxion Daily MSCI South Korea Bull 3x ETF",
+"cik": null
+},
+"KR": {
+"ticker": "KR",
+"type": "주식",
+"name": "The Kroger Co",
+"cik": "0000056873",
+"sic": "5411",
+"sicDescription": "Retail-Grocery Stores",
+"secName": "KROGER CO",
+"category": "Large accelerated filer"
+},
+"KSTR": {
+"ticker": "KSTR",
+"type": "ETF",
+"name": "KraneShares China T&S STR 50 Index ETF",
+"cik": null
+},
+"LI": {
+"ticker": "LI",
+"type": "주식",
+"name": "Li Auto Inc",
+"cik": "0001791706",
+"sic": "3711",
+"sicDescription": "Motor Vehicles & Passenger Car Bodies",
+"secName": "Li Auto Inc.",
+"category": "Large accelerated filer"
+},
+"LITE": {
+"ticker": "LITE",
+"type": "주식",
+"name": "Lumentum Holdings Inc",
+"cik": "0001633978",
+"sic": "3669",
+"sicDescription": "Communications Equipment, NEC",
+"secName": "Lumentum Holdings Inc.",
+"category": "Large accelerated filer"
+},
+"LLY": {
+"ticker": "LLY",
+"type": "주식",
+"name": "Eli Lilly And Co",
+"cik": "0000059478",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "ELI LILLY & Co",
+"category": "Large accelerated filer"
+},
+"LMT": {
+"ticker": "LMT",
+"type": "주식",
+"name": "Lockheed Martin Corp",
+"cik": "0000936468",
+"sic": "3760",
+"sicDescription": "Guided Missiles & Space Vehicles & Parts",
+"secName": "LOCKHEED MARTIN CORP",
+"category": "Large accelerated filer"
+},
+"LRCX": {
+"ticker": "LRCX",
+"type": "주식",
+"name": "Lam Research Corp",
+"cik": "0000707549",
+"sic": "3559",
+"sicDescription": "Special Industry Machinery, NEC",
+"secName": "LAM RESEARCH CORP",
+"category": "Large accelerated filer"
+},
+"LULU": {
+"ticker": "LULU",
+"type": "주식",
+"name": "Lululemon Athletica Inc",
+"cik": "0001397187",
+"sic": "2300",
+"sicDescription": "Apparel & Other Finishd Prods of  Fabrics & Similar Matl",
+"secName": "lululemon athletica inc.",
+"category": "Large accelerated filer"
+},
+"LYTE": {
+"ticker": "LYTE",
+"type": "ETF",
+"name": "Roundhill Photonics Optics ETF",
+"cik": null
+},
+"MA": {
+"ticker": "MA",
+"type": "주식",
+"name": "Mastercard",
+"cik": "0001141391",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "Mastercard Inc",
+"category": "Large accelerated filer"
+},
+"MAGS": {
+"ticker": "MAGS",
+"type": "ETF",
+"name": "Roundhill Magnificent Seven ETF",
+"cik": null
+},
+"MARA": {
+"ticker": "MARA",
+"type": "주식",
+"name": "MARA Holdings Inc",
+"cik": "0001507605",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "MARA Holdings, Inc.",
+"category": "Large accelerated filer"
+},
+"MCD": {
+"ticker": "MCD",
+"type": "주식",
+"name": "McDonalds Corp",
+"cik": "0000063908",
+"sic": "5812",
+"sicDescription": "Retail-Eating  Places",
+"secName": "MCDONALDS CORP",
+"category": "Large accelerated filer"
+},
+"MDB": {
+"ticker": "MDB",
+"type": "주식",
+"name": "Mongodb Inc",
+"cik": "0001441816",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "MongoDB, Inc.",
+"category": "Large accelerated filer"
+},
+"MDT": {
+"ticker": "MDT",
+"type": "주식",
+"name": "Medtronic PLC",
+"cik": "0001613103",
+"sic": "3845",
+"sicDescription": "Electromedical & Electrotherapeutic Apparatus",
+"secName": "Medtronic plc",
+"category": "Large accelerated filer"
+},
+"MELI": {
+"ticker": "MELI",
+"type": "주식",
+"name": "MercadoLibre Inc",
+"cik": "0001099590",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "MERCADOLIBRE INC",
+"category": "Large accelerated filer"
+},
+"META": {
+"ticker": "META",
+"type": "주식",
+"name": "Meta Platforms",
+"cik": "0001326801",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Meta Platforms, Inc.",
+"category": "Large accelerated filer"
+},
+"MNST": {
+"ticker": "MNST",
+"type": "주식",
+"name": "Monster Beverage Corporation",
+"cik": "0000865752",
+"sic": "2086",
+"sicDescription": "Bottled & Canned Soft Drinks & Carbonated Waters",
+"secName": "Monster Beverage Corp",
+"category": "Large accelerated filer"
+},
+"MO": {
+"ticker": "MO",
+"type": "주식",
+"name": "Altria Aroup Inc",
+"cik": "0000764180",
+"sic": "2111",
+"sicDescription": "Cigarettes",
+"secName": "ALTRIA GROUP, INC.",
+"category": "Large accelerated filer"
+},
+"MP": {
+"ticker": "MP",
+"type": "주식",
+"name": "MP Materials Corp",
+"cik": "0001801368",
+"sic": "1000",
+"sicDescription": "Metal Mining",
+"secName": "MP Materials Corp. / DE",
+"category": "Large accelerated filer"
+},
+"MPWR": {
+"ticker": "MPWR",
+"type": "주식",
+"name": "Monolithic Power Systems Inc",
+"cik": "0001280452",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "MONOLITHIC POWER SYSTEMS, INC.",
+"category": "Large accelerated filer"
+},
+"MRK": {
+"ticker": "MRK",
+"type": "주식",
+"name": "Merck Co Inc",
+"cik": "0000310158",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "Merck & Co., Inc.",
+"category": "Large accelerated filer"
+},
+"MRNA": {
+"ticker": "MRNA",
+"type": "주식",
+"name": "Moderna Inc",
+"cik": "0001682852",
+"sic": "2836",
+"sicDescription": "Biological Products, (No Diagnostic Substances)",
+"secName": "Moderna, Inc.",
+"category": "Large accelerated filer"
+},
+"MRVL": {
+"ticker": "MRVL",
+"type": "주식",
+"name": "Marvell Technology",
+"cik": "0001835632",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "Marvell Technology, Inc.",
+"category": "Large accelerated filer"
+},
+"MSFT": {
+"ticker": "MSFT",
+"type": "주식",
+"name": "Microsoft",
+"cik": "0000789019",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "MICROSOFT CORP",
+"category": "Large accelerated filer"
+},
+"MSFU": {
+"ticker": "MSFU",
+"type": "ETF",
+"name": "Direxion Daily MSFT Bull 2X ETF",
+"cik": null
+},
+"MSTR": {
+"ticker": "MSTR",
+"type": "주식",
+"name": "Strategy",
+"cik": "0001050446",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Strategy Inc",
+"category": "Large accelerated filer"
+},
+"MSTU": {
+"ticker": "MSTU",
+"type": "ETF",
+"name": "T Rex 2X Long MSTR Daily Target ETF",
+"cik": null
+},
+"MU": {
+"ticker": "MU",
+"type": "주식",
+"name": "Micron Technology",
+"cik": "0000723125",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "MICRON TECHNOLOGY INC",
+"category": "Large accelerated filer"
+},
+"MUU": {
+"ticker": "MUU",
+"type": "ETF",
+"name": "Direxion Daily MU Bull 2x ETF",
+"cik": null
+},
+"MVLL": {
+"ticker": "MVLL",
+"type": "ETF",
+"name": "GraniteShares 2x Long MRVL Daily ETF",
+"cik": null
+},
+"MXL": {
+"ticker": "MXL",
+"type": "주식",
+"name": "Maxlinear Inc",
+"cik": "0001288469",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "MAXLINEAR, INC",
+"category": "Large accelerated filer"
+},
+"NBIS": {
+"ticker": "NBIS",
+"type": "주식",
+"name": "Nebius Group NV",
+"cik": "0001513845",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Nebius Group N.V.",
+"category": "Large accelerated filer"
+},
+"NCLD": {
+"ticker": "NCLD",
+"type": "ETF",
+"name": "Roundhill Neocloud ETF",
+"cik": null
+},
+"NET": {
+"ticker": "NET",
+"type": "주식",
+"name": "Cloudflare Inc",
+"cik": "0001477333",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Cloudflare, Inc.",
+"category": "Large accelerated filer"
+},
+"NFLX": {
+"ticker": "NFLX",
+"type": "주식",
+"name": "Netflix",
+"cik": "0001065280",
+"sic": "7841",
+"sicDescription": "Services-Video Tape Rental",
+"secName": "NETFLIX INC",
+"category": "Large accelerated filer"
+},
+"NIO": {
+"ticker": "NIO",
+"type": "주식",
+"name": "Nio Inc",
+"cik": "0001736541",
+"sic": "3711",
+"sicDescription": "Motor Vehicles & Passenger Car Bodies",
+"secName": "NIO Inc.",
+"category": "Large accelerated filer"
+},
+"NKE": {
+"ticker": "NKE",
+"type": "주식",
+"name": "Nike Inc",
+"cik": "0000320187",
+"sic": "3021",
+"sicDescription": "Rubber & Plastics Footwear",
+"secName": "NIKE, Inc.",
+"category": "Large accelerated filer"
+},
+"NOK": {
+"ticker": "NOK",
+"type": "주식",
+"name": "Nokia Oyj",
+"cik": "0000924613",
+"sic": "3663",
+"sicDescription": "Radio & Tv Broadcasting & Communications Equipment",
+"secName": "NOKIA CORP",
+"category": "Large accelerated filer"
+},
+"NOW": {
+"ticker": "NOW",
+"type": "주식",
+"name": "ServiceNow",
+"cik": "0001373715",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "ServiceNow, Inc.",
+"category": "Large accelerated filer"
+},
+"NU": {
+"ticker": "NU",
+"type": "주식",
+"name": "Nu Holdings Ltd",
+"cik": "0001691493",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Nu Holdings Ltd.",
+"category": "Large accelerated filer"
+},
+"NVD": {
+"ticker": "NVD",
+"type": "ETF",
+"name": "GraniteShares 2x Short NVDA Daily ETF",
+"cik": null
+},
+"NVDA": {
+"ticker": "NVDA",
+"type": "주식",
+"name": "NVIDIA",
+"cik": "0001045810",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "NVIDIA CORP",
+"category": "Large accelerated filer",
+"recent": [
+{
+"form": "4",
+"filed": "2026-11-23",
+"report": "2026-11-19"
+},
+{
+"form": "8-K",
+"filed": "2026-11-23",
+"report": "2026-11-22"
+},
+{
+"form": "144",
+"filed": "2026-11-19",
+"report": ""
+},
+{
+"form": "8-K",
+"filed": "2026-11-17",
+"report": "2026-11-17"
+},
+{
+"form": "13F-HR",
+"filed": "2026-11-16",
+"report": "2026-09-30"
+},
+{
+"form": "8-K",
+"filed": "2026-11-12",
+"report": "2026-11-11"
+},
+{
+"form": "4",
+"filed": "2026-11-06",
+"report": "2026-11-04"
+},
+{
+"form": "4/A",
+"filed": "2026-10-13",
+"report": "2026-09-09"
+},
+{
+"form": "4",
+"filed": "2026-10-09",
+"report": "2026-10-07"
+},
+{
+"form": "4",
+"filed": "2026-09-23",
+"report": "2026-09-21"
+},
+{
+"form": "4",
+"filed": "2026-09-22",
+"report": "2026-09-18"
+},
+{
+"form": "144",
+"filed": "2026-09-21",
+"report": ""
+},
+{
+"form": "4",
+"filed": "2026-09-18",
+"report": "2026-09-16"
+},
+{
+"form": "4",
+"filed": "2026-09-18",
+"report": "2026-09-16"
+},
+{
+"form": "4",
+"filed": "2026-09-18",
+"report": "2026-09-16"
+}
+]
+},
+"NVDL": {
+"ticker": "NVDL",
+"type": "ETF",
+"name": "GraniteShares 2x Long NVDA Daily ETF",
+"cik": null
+},
+"NVO": {
+"ticker": "NVO",
+"type": "주식",
+"name": "Novo Nordisk",
+"cik": "0000353278",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "NOVO NORDISK A S",
+"category": "Large accelerated filer"
+},
+"NXPI": {
+"ticker": "NXPI",
+"type": "주식",
+"name": "Nxp Semiconductors N V",
+"cik": "0001413447",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "NXP Semiconductors N.V.",
+"category": "Large accelerated filer"
+},
+"OKLO": {
+"ticker": "OKLO",
+"type": "주식",
+"name": "Oklo Inc",
+"cik": "0001849056",
+"sic": "4911",
+"sicDescription": "Electric Services",
+"secName": "Oklo Inc.",
+"category": "<br>Emerging growth company"
+},
+"OKTA": {
+"ticker": "OKTA",
+"type": "주식",
+"name": "Okta Inc",
+"cik": "0001660134",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Okta, Inc.",
+"category": "Large accelerated filer"
+},
+"ON": {
+"ticker": "ON",
+"type": "주식",
+"name": "On Semiconductor Corp",
+"cik": "0001097864",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "ON SEMICONDUCTOR CORP",
+"category": "Large accelerated filer"
+},
+"ONDS": {
+"ticker": "ONDS",
+"type": "주식",
+"name": "Ondas Inc",
+"cik": "0001646188",
+"sic": "3663",
+"sicDescription": "Radio & Tv Broadcasting & Communications Equipment",
+"secName": "Ondas Inc.",
+"category": "Non-accelerated filer<br>Smaller reporting company"
+},
+"ORCL": {
+"ticker": "ORCL",
+"type": "주식",
+"name": "Oracle",
+"cik": "0001341439",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "ORACLE CORP",
+"category": "Large accelerated filer"
+},
+"OUST": {
+"ticker": "OUST",
+"type": "주식",
+"name": "Ouster Inc",
+"cik": "0001816581",
+"sic": "3569",
+"sicDescription": "General Industrial Machinery & Equipment, NEC",
+"secName": "Ouster, Inc.",
+"category": "Non-accelerated filer"
+},
+"OXY": {
+"ticker": "OXY",
+"type": "주식",
+"name": "Occidental Petroleum Corp",
+"cik": "0000797468",
+"sic": "1311",
+"sicDescription": "Crude Petroleum & Natural Gas",
+"secName": "OCCIDENTAL PETROLEUM CORP /DE/",
+"category": "Large accelerated filer"
+},
+"PANW": {
+"ticker": "PANW",
+"type": "주식",
+"name": "Palo Alto Networks Inc",
+"cik": "0001327567",
+"sic": "3577",
+"sicDescription": "Computer Peripheral Equipment, NEC",
+"secName": "Palo Alto Networks Inc",
+"category": "Large accelerated filer"
+},
+"PATH": {
+"ticker": "PATH",
+"type": "주식",
+"name": "UiPath Inc",
+"cik": "0001734722",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "UiPath, Inc.",
+"category": "Large accelerated filer"
+},
+"PBR": {
+"ticker": "PBR",
+"type": "주식",
+"name": "Petroleo Brasileiro",
+"cik": "0001119639",
+"sic": "1311",
+"sicDescription": "Crude Petroleum & Natural Gas",
+"secName": "PETROBRAS - PETROLEO BRASILEIRO SA",
+"category": "Large accelerated filer"
+},
+"PDD": {
+"ticker": "PDD",
+"type": "주식",
+"name": "PDD Holdings Inc",
+"cik": "0001737806",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "PDD Holdings Inc.",
+"category": "Large accelerated filer"
+},
+"PENG": {
+"ticker": "PENG",
+"type": "주식",
+"name": "Penguin Solutions Inc",
+"cik": "0001616533",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "Penguin Solutions, Inc.",
+"category": "Large accelerated filer"
+},
+"PEP": {
+"ticker": "PEP",
+"type": "주식",
+"name": "PepsiCo",
+"cik": "0000077476",
+"sic": "2080",
+"sicDescription": "Beverages",
+"secName": "PEPSICO INC",
+"category": "Large accelerated filer"
+},
+"PFE": {
+"ticker": "PFE",
+"type": "주식",
+"name": "Pfizer Inc",
+"cik": "0000078003",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "PFIZER INC",
+"category": "Large accelerated filer"
+},
+"PG": {
+"ticker": "PG",
+"type": "주식",
+"name": "Procter Gamble Co",
+"cik": "0000080424",
+"sic": "2840",
+"sicDescription": "Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",
+"secName": "PROCTER & GAMBLE Co",
+"category": "Large accelerated filer"
+},
+"PLTR": {
+"ticker": "PLTR",
+"type": "주식",
+"name": "Palantir Technologies",
+"cik": "0001321655",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Palantir Technologies Inc.",
+"category": "Large accelerated filer"
+},
+"POET": {
+"ticker": "POET",
+"type": "주식",
+"name": "POET Technologies Inc",
+"cik": "0001437424",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "POET TECHNOLOGIES INC.",
+"category": "Accelerated filer"
+},
+"PURR": {
+"ticker": "PURR",
+"type": "주식",
+"name": "Hyperliquid Strategies Inc",
+"cik": "0002078856",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Hyperliquid Strategies Inc",
+"category": "Non-accelerated filer<br>Smaller reporting company<br>Emerging growth company"
+},
+"PYPL": {
+"ticker": "PYPL",
+"type": "주식",
+"name": "PayPal Holdings Inc",
+"cik": "0001633917",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "PayPal Holdings, Inc.",
+"category": "Large accelerated filer"
+},
+"QCOM": {
+"ticker": "QCOM",
+"type": "주식",
+"name": "Qualcomm",
+"cik": "0000804328",
+"sic": "3663",
+"sicDescription": "Radio & Tv Broadcasting & Communications Equipment",
+"secName": "QUALCOMM INC/DE",
+"category": "Large accelerated filer"
+},
+"QNT": {
+"ticker": "QNT",
+"type": "주식",
+"name": "Quantinuum",
+"cik": "0002110105",
+"sic": "7373",
+"sicDescription": "Services-Computer Integrated Systems Design",
+"secName": "Quantinuum Inc.",
+"category": "Non-accelerated filer<br>Smaller reporting company<br>Emerging growth company"
+},
+"QQQ": {
+"ticker": "QQQ",
+"type": "ETF",
+"name": "Invesco QQQ Trust",
+"cik": null
+},
+"RAM": {
+"ticker": "RAM",
+"type": "ETF",
+"name": "Roundhill T REX 2X Long DRAM Daily Target ETF",
+"cik": null
+},
+"RDDT": {
+"ticker": "RDDT",
+"type": "주식",
+"name": "Reddit",
+"cik": "0001713445",
+"sic": "7374",
+"sicDescription": "Services-Computer Processing & Data Preparation",
+"secName": "Reddit, Inc.",
+"category": "Large accelerated filer"
+},
+"RDW": {
+"ticker": "RDW",
+"type": "주식",
+"name": "Redwire Corp",
+"cik": "0001819810",
+"sic": "3760",
+"sicDescription": "Guided Missiles & Space Vehicles & Parts",
+"secName": "Redwire Corp",
+"category": "Large accelerated filer"
+},
+"REGN": {
+"ticker": "REGN",
+"type": "주식",
+"name": "Regeneron Pharmaceuticals Inc",
+"cik": "0000872589",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "REGENERON PHARMACEUTICALS, INC.",
+"category": "Large accelerated filer"
+},
+"RIOT": {
+"ticker": "RIOT",
+"type": "주식",
+"name": "Riot Platforms Inc",
+"cik": "0001167419",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Riot Platforms, Inc.",
+"category": "Large accelerated filer"
+},
+"RIVN": {
+"ticker": "RIVN",
+"type": "주식",
+"name": "Rivian Automotive Inc",
+"cik": "0001874178",
+"sic": "3711",
+"sicDescription": "Motor Vehicles & Passenger Car Bodies",
+"secName": "Rivian Automotive, Inc. / DE",
+"category": "Large accelerated filer"
+},
+"RKLB": {
+"ticker": "RKLB",
+"type": "주식",
+"name": "Rocket Lab Corp",
+"cik": "0001819994",
+"sic": "3760",
+"sicDescription": "Guided Missiles & Space Vehicles & Parts",
+"secName": "Rocket Lab Corp",
+"category": "Large accelerated filer"
+},
+"RUM": {
+"ticker": "RUM",
+"type": "주식",
+"name": "Rumble Inc",
+"cik": "0001830081",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "RUM Group Inc.",
+"category": "Non-accelerated filer<br>Emerging growth company"
+},
+"SDGR": {
+"ticker": "SDGR",
+"type": "주식",
+"name": "Schrodinger Inc",
+"cik": "0001490978",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "Schrodinger, Inc.",
+"category": "Large accelerated filer"
+},
+"SECZ": {
+"ticker": "SECZ",
+"type": "주식",
+"name": "Securitize Corp",
+"cik": "0002094496",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "Securitize Corp.",
+"category": "Non-accelerated filer<br>Smaller reporting company<br>Emerging growth company"
+},
+"SHAZ": {
+"ticker": "SHAZ",
+"type": "주식",
+"name": "SharonAI Holdings Inc",
+"cik": "0002068385",
+"sic": "7374",
+"sicDescription": "Services-Computer Processing & Data Preparation",
+"secName": "SharonAI Holdings Inc.",
+"category": "<br>Emerging growth company"
+},
+"SHOP": {
+"ticker": "SHOP",
+"type": "주식",
+"name": "Shopify",
+"cik": "0001594805",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "SHOPIFY INC.",
+"category": "Large accelerated filer"
+},
+"SKDD": {
+"ticker": "SKDD",
+"type": "ETF",
+"name": "GraniteShares 2x Short SK Hynix Daily ETF",
+"cik": null
+},
+"SKHY": {
+"ticker": "SKHY",
+"type": "주식",
+"name": "Sk Hynix Inc Nasdaq",
+"cik": "0002120882",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "SK hynix Inc.",
+"category": ""
+},
+"SKUU": {
+"ticker": "SKUU",
+"type": "ETF",
+"name": "GraniteShares 2x Long SK Hynix Daily ETF",
+"cik": null
+},
+"SMCI": {
+"ticker": "SMCI",
+"type": "주식",
+"name": "Super Micro Computer Inc",
+"cik": "0001375365",
+"sic": "3571",
+"sicDescription": "Electronic Computers",
+"secName": "Super Micro Computer, Inc.",
+"category": "Large accelerated filer"
+},
+"SMH": {
+"ticker": "SMH",
+"type": "ETF",
+"name": "VanEck Semiconductor ETF",
+"cik": null
+},
+"SMR": {
+"ticker": "SMR",
+"type": "주식",
+"name": "NuScale Power Corporation",
+"cik": "0001822966",
+"sic": "3443",
+"sicDescription": "Fabricated Plate Work (Boiler Shops)",
+"secName": "NUSCALE POWER Corp",
+"category": "Large accelerated filer"
+},
+"SMTC": {
+"ticker": "SMTC",
+"type": "주식",
+"name": "Semtech Corporation",
+"cik": "0000088941",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "SEMTECH CORP",
+"category": "Large accelerated filer"
+},
+"SNDK": {
+"ticker": "SNDK",
+"type": "주식",
+"name": "SanDisk Corporation",
+"cik": "0002023554",
+"sic": "3572",
+"sicDescription": "Computer Storage Devices",
+"secName": "Sandisk Corp",
+"category": "Large accelerated filer"
+},
+"SNDQ": {
+"ticker": "SNDQ",
+"type": "ETF",
+"name": "Tradr 2X Short SNDK Daily ETF",
+"cik": null
+},
+"SNOW": {
+"ticker": "SNOW",
+"type": "주식",
+"name": "Snowflake Inc",
+"cik": "0001640147",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Snowflake Inc.",
+"category": "Large accelerated filer"
+},
+"SNPS": {
+"ticker": "SNPS",
+"type": "주식",
+"name": "Synopsys Inc",
+"cik": "0000883241",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "SYNOPSYS INC",
+"category": "Large accelerated filer"
+},
+"SNXX": {
+"ticker": "SNXX",
+"type": "ETF",
+"name": "Tradr 2x Long SNDK Daily ETF",
+"cik": null
+},
+"SOFI": {
+"ticker": "SOFI",
+"type": "주식",
+"name": "SoFi Technologies",
+"cik": "0001818874",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "SoFi Technologies, Inc.",
+"category": "Large accelerated filer"
+},
+"SONY": {
+"ticker": "SONY",
+"type": "주식",
+"name": "Sony Group Corp",
+"cik": "0000313838",
+"sic": "3651",
+"sicDescription": "Household Audio & Video Equipment",
+"secName": "Sony Group Corp",
+"category": "Large accelerated filer"
+},
+"SOXL": {
+"ticker": "SOXL",
+"type": "ETF",
+"name": "Direxion Daily Semiconductor Bull 3x ETF",
+"cik": null
+},
+"SOXS": {
+"ticker": "SOXS",
+"type": "ETF",
+"name": "Direxion Daily Semiconductor Bear 3x ETF",
+"cik": null
+},
+"SOXX": {
+"ticker": "SOXX",
+"type": "ETF",
+"name": "iShares Semiconductor ETF",
+"cik": null
+},
+"SPCH": {
+"ticker": "SPCH",
+"type": "ETF",
+"name": "Leverage Shares 2X Long Spcx daily ETF",
+"cik": null
+},
+"SPCX": {
+"ticker": "SPCX",
+"type": "주식",
+"name": "SpaceX",
+"cik": "0001181412",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "SPACE EXPLORATION TECHNOLOGIES CORP",
+"category": "Non-accelerated filer"
+},
+"SPOT": {
+"ticker": "SPOT",
+"type": "주식",
+"name": "Spotify",
+"cik": "0001639920",
+"sic": "4832",
+"sicDescription": "Radio Broadcasting Stations",
+"secName": "Spotify Technology S.A.",
+"category": "Large accelerated filer"
+},
+"SPXL": {
+"ticker": "SPXL",
+"type": "ETF",
+"name": "Direxion Daily SP 500 Bull 3x ETF",
+"cik": null
+},
+"SPY": {
+"ticker": "SPY",
+"type": "ETF",
+"name": "SPDR S&P 500 ETF Trust",
+"cik": "0000884394",
+"sic": "",
+"sicDescription": "",
+"secName": "SPDR S&P 500 ETF TRUST",
+"category": ""
+},
+"SQQQ": {
+"ticker": "SQQQ",
+"type": "ETF",
+"name": "ProShares UltraPro Short QQQ",
+"cik": null
+},
+"SSPC": {
+"ticker": "SSPC",
+"type": "ETF",
+"name": "Leverage Shares 2x Short SPCX Daily ETF",
+"cik": null
+},
+"STM": {
+"ticker": "STM",
+"type": "주식",
+"name": "STMicroelectronics NV",
+"cik": "0000932787",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "STMicroelectronics N.V.",
+"category": "Large accelerated filer"
+},
+"STX": {
+"ticker": "STX",
+"type": "주식",
+"name": "Seagate Technology Holdings Plc",
+"cik": "0001137789",
+"sic": "3572",
+"sicDescription": "Computer Storage Devices",
+"secName": "Seagate Technology Holdings plc",
+"category": "Large accelerated filer"
+},
+"TBT": {
+"ticker": "TBT",
+"type": "ETF",
+"name": "ProShares UltraShort 20+ Year Treasury ETF",
+"cik": null
+},
+"TEAM": {
+"ticker": "TEAM",
+"type": "주식",
+"name": "Atlassian Corporation",
+"cik": "0001650372",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "Atlassian Corp",
+"category": "Large accelerated filer"
+},
+"TEM": {
+"ticker": "TEM",
+"type": "주식",
+"name": "Tempus AI Inc",
+"cik": "0001717115",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Tempus AI, Inc.",
+"category": "Large accelerated filer"
+},
+"TER": {
+"ticker": "TER",
+"type": "주식",
+"name": "Teradyne Inc",
+"cik": "0000097210",
+"sic": "3825",
+"sicDescription": "Instruments For Meas & Testing of  Electricity & Elec Signals",
+"secName": "TERADYNE, INC",
+"category": "Large accelerated filer"
+},
+"TGT": {
+"ticker": "TGT",
+"type": "주식",
+"name": "Target Corporation",
+"cik": "0000027419",
+"sic": "5331",
+"sicDescription": "Retail-Variety Stores",
+"secName": "TARGET CORP",
+"category": "Large accelerated filer"
+},
+"TJX": {
+"ticker": "TJX",
+"type": "주식",
+"name": "Tjx Companies Inc",
+"cik": "0000109198",
+"sic": "5651",
+"sicDescription": "Retail-Family Clothing Stores",
+"secName": "TJX COMPANIES INC /DE/",
+"category": "Large accelerated filer"
+},
+"TLT": {
+"ticker": "TLT",
+"type": "ETF",
+"name": "iShares 20 Year Treasury Bond ETF",
+"cik": null
+},
+"TMF": {
+"ticker": "TMF",
+"type": "ETF",
+"name": "Direxion Daily 20+ Year Treasury Bull 3x ETF",
+"cik": null
+},
+"TMO": {
+"ticker": "TMO",
+"type": "주식",
+"name": "Thermo Fisher Scientific Inc",
+"cik": "0000097745",
+"sic": "3829",
+"sicDescription": "Measuring & Controlling Devices, NEC",
+"secName": "THERMO FISHER SCIENTIFIC INC.",
+"category": "Large accelerated filer"
+},
+"TQQQ": {
+"ticker": "TQQQ",
+"type": "ETF",
+"name": "ProShares UltraPro QQQ",
+"cik": null
+},
+"TSEM": {
+"ticker": "TSEM",
+"type": "주식",
+"name": "Tower Semiconductor Ltd",
+"cik": "0000928876",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "TOWER SEMICONDUCTOR LTD",
+"category": "Large accelerated filer"
+},
+"TSLA": {
+"ticker": "TSLA",
+"type": "주식",
+"name": "Tesla Inc",
+"cik": "0001318605",
+"sic": "3711",
+"sicDescription": "Motor Vehicles & Passenger Car Bodies",
+"secName": "Tesla, Inc.",
+"category": "Large accelerated filer"
+},
+"TSLL": {
+"ticker": "TSLL",
+"type": "ETF",
+"name": "Direxion Daily TSLA Bull 2x ETF",
+"cik": null
+},
+"TSM": {
+"ticker": "TSM",
+"type": "주식",
+"name": "Taiwan Semiconductor Manufacturing Co Ltd",
+"cik": "0001046179",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
+"category": "Large accelerated filer"
+},
+"TTMI": {
+"ticker": "TTMI",
+"type": "주식",
+"name": "TTM Technologies Inc",
+"cik": "0001116942",
+"sic": "3672",
+"sicDescription": "Printed Circuit Boards",
+"secName": "TTM TECHNOLOGIES INC",
+"category": "Large accelerated filer"
+},
+"TTWO": {
+"ticker": "TTWO",
+"type": "주식",
+"name": "Take-Two Interactive Software Inc",
+"cik": "0000946581",
+"sic": "7372",
+"sicDescription": "Services-Prepackaged Software",
+"secName": "TAKE TWO INTERACTIVE SOFTWARE INC",
+"category": "Large accelerated filer"
+},
+"TWST": {
+"ticker": "TWST",
+"type": "주식",
+"name": "Twist Bioscience Corporation",
+"cik": "0001581280",
+"sic": "2836",
+"sicDescription": "Biological Products, (No Diagnostic Substances)",
+"secName": "Twist Bioscience Corp",
+"category": "Large accelerated filer"
+},
+"TXN": {
+"ticker": "TXN",
+"type": "주식",
+"name": "Texas Instruments",
+"cik": "0000097476",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "TEXAS INSTRUMENTS INC",
+"category": "Large accelerated filer"
+},
+"TZA": {
+"ticker": "TZA",
+"type": "ETF",
+"name": "Direxion Daily Small Cap Bear 3x ETF",
+"cik": null
+},
+"UBER": {
+"ticker": "UBER",
+"type": "주식",
+"name": "Uber Technologies Inc",
+"cik": "0001543151",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "Uber Technologies, Inc",
+"category": "Large accelerated filer"
+},
+"UMC": {
+"ticker": "UMC",
+"type": "주식",
+"name": "United Microelectronics Corporation",
+"cik": "0001033767",
+"sic": "3674",
+"sicDescription": "Semiconductors & Related Devices",
+"secName": "UNITED MICROELECTRONICS CORP",
+"category": "Large accelerated filer"
+},
+"UNH": {
+"ticker": "UNH",
+"type": "주식",
+"name": "UnitedHealth Group",
+"cik": "0000731766",
+"sic": "6324",
+"sicDescription": "Hospital & Medical Service Plans",
+"secName": "UNITEDHEALTH GROUP INC",
+"category": "Large accelerated filer"
+},
+"URNM": {
+"ticker": "URNM",
+"type": "ETF",
+"name": "Sprott Uranium Miners ETF",
+"cik": null
+},
+"USAR": {
+"ticker": "USAR",
+"type": "주식",
+"name": "USA Rare Earth Inc",
+"cik": "0001970622",
+"sic": "1000",
+"sicDescription": "Metal Mining",
+"secName": "USA Rare Earth, Inc.",
+"category": "Non-accelerated filer<br>Smaller reporting company<br>Emerging growth company"
+},
+"USDE": {
+"ticker": "USDE",
+"type": "주식",
+"name": "StablecoinX Inc",
+"cik": "0002080215",
+"sic": "6199",
+"sicDescription": "Finance Services",
+"secName": "StableCoinX Inc.",
+"category": "<br>Emerging growth company"
+},
+"UVXY": {
+"ticker": "UVXY",
+"type": "ETF",
+"name": "ProShares Ultra VIX Short-Term Futures ETF",
+"cik": "0001415311",
+"sic": "6221",
+"sicDescription": "Commodity Contracts Brokers & Dealers",
+"secName": "ProShares Trust II",
+"category": "Large accelerated filer"
+},
+"V": {
+"ticker": "V",
+"type": "주식",
+"name": "Visa Inc",
+"cik": "0001403161",
+"sic": "7389",
+"sicDescription": "Services-Business Services, NEC",
+"secName": "VISA INC.",
+"category": "Large accelerated filer"
+},
+"VIST": {
+"ticker": "VIST",
+"type": "주식",
+"name": "Vista Energy SAB de CV",
+"cik": "0001762506",
+"sic": "1311",
+"sicDescription": "Crude Petroleum & Natural Gas",
+"secName": "Vista Energy, S.A.B. de C.V.",
+"category": "Large accelerated filer"
+},
+"VKTX": {
+"ticker": "VKTX",
+"type": "주식",
+"name": "Viking Therapeutics Inc",
+"cik": "0001607678",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "Viking Therapeutics, Inc.",
+"category": "Large accelerated filer"
+},
+"VRT": {
+"ticker": "VRT",
+"type": "주식",
+"name": "Vertiv Holdings Co",
+"cik": "0001674101",
+"sic": "3679",
+"sicDescription": "Electronic Components, NEC",
+"secName": "Vertiv Holdings Co",
+"category": "Large accelerated filer"
+},
+"VRTX": {
+"ticker": "VRTX",
+"type": "주식",
+"name": "Vertex Pharmaceuticals Incorporated",
+"cik": "0000875320",
+"sic": "2834",
+"sicDescription": "Pharmaceutical Preparations",
+"secName": "VERTEX PHARMACEUTICALS INC / MA",
+"category": "Large accelerated filer"
+},
+"VST": {
+"ticker": "VST",
+"type": "주식",
+"name": "Vistra Corp",
+"cik": "0001692819",
+"sic": "4911",
+"sicDescription": "Electric Services",
+"secName": "Vistra Corp.",
+"category": "Large accelerated filer"
+},
+"WDC": {
+"ticker": "WDC",
+"type": "주식",
+"name": "Western Digital Corp",
+"cik": "0000106040",
+"sic": "3572",
+"sicDescription": "Computer Storage Devices",
+"secName": "WESTERN DIGITAL CORP",
+"category": "Large accelerated filer"
+},
+"WEN": {
+"ticker": "WEN",
+"type": "주식",
+"name": "Wendys Co",
+"cik": "0000030697",
+"sic": "5810",
+"sicDescription": "Retail-Eating & Drinking Places",
+"secName": "Wendy's Co",
+"category": "Large accelerated filer"
+},
+"WMT": {
+"ticker": "WMT",
+"type": "주식",
+"name": "Walmart Inc",
+"cik": "0000104169",
+"sic": "5331",
+"sicDescription": "Retail-Variety Stores",
+"secName": "Walmart Inc.",
+"category": "Large accelerated filer"
+},
+"XBI": {
+"ticker": "XBI",
+"type": "ETF",
+"name": "State Street SPDR S&P Biotech ETF",
+"cik": null
+},
+"XLE": {
+"ticker": "XLE",
+"type": "ETF",
+"name": "State Street Energy Select Sector SPDR ETF",
+"cik": null
+},
+"XLF": {
+"ticker": "XLF",
+"type": "ETF",
+"name": "State Street Financial Select Sector SPDR ETF",
+"cik": null
+},
+"XLI": {
+"ticker": "XLI",
+"type": "ETF",
+"name": "State Street Industrial Select Sector SPDR ETF",
+"cik": null
+},
+"XLK": {
+"ticker": "XLK",
+"type": "ETF",
+"name": "State Street Technology Select Sector SPDR ETF",
+"cik": null
+},
+"XLP": {
+"ticker": "XLP",
+"type": "ETF",
+"name": "State Street Consumer Staples Select Sector SPDR ETF",
+"cik": null
+},
+"XLU": {
+"ticker": "XLU",
+"type": "ETF",
+"name": "State Street Utilities Select Sector SPDR ETF",
+"cik": null
+},
+"XLV": {
+"ticker": "XLV",
+"type": "ETF",
+"name": "State Street Health Care Select Sector SPDR ETF",
+"cik": null
+},
+"XOM": {
+"ticker": "XOM",
+"type": "주식",
+"name": "Exxon",
+"cik": "0002115436",
+"sic": "2911",
+"sicDescription": "Petroleum Refining",
+"secName": "ExxonMobil Holdings Corp",
+"category": "Large accelerated filer"
+},
+"XP": {
+"ticker": "XP",
+"type": "주식",
+"name": "XP Inc",
+"cik": "0001787425",
+"sic": "6211",
+"sicDescription": "Security Brokers, Dealers & Flotation Companies",
+"secName": "XP Inc.",
+"category": "Large accelerated filer"
+},
+"YPF": {
+"ticker": "YPF",
+"type": "주식",
+"name": "YPF Sociedad Anonima",
+"cik": "0000904851",
+"sic": "2911",
+"sicDescription": "Petroleum Refining",
+"secName": "YPF SOCIEDAD ANONIMA",
+"category": "Large accelerated filer"
+},
+"ZCSH": {
+"ticker": "ZCSH",
+"type": "ETF",
+"name": "Zcash ETF",
+"cik": "0001720265",
+"sic": "6221",
+"sicDescription": "Commodity Contracts Brokers & Dealers",
+"secName": "Zcash ETF",
+"category": "Non-accelerated filer<br>Smaller reporting company<br>Emerging growth company"
+},
+"ZM": {
+"ticker": "ZM",
+"type": "주식",
+"name": "Zoom Communications Inc",
+"cik": "0001585521",
+"sic": "7370",
+"sicDescription": "Services-Computer Programming, Data Processing, Etc.",
+"secName": "Zoom Communications, Inc.",
+"category": "Large accelerated filer"
+},
+"ZS": {
+"ticker": "ZS",
+"type": "주식",
+"name": "Zscaler Inc",
+"cik": "0001713683",
+"sic": "7371",
+"sicDescription": "Services-Computer Programming Services",
+"secName": "Zscaler, Inc.",
+"category": "Large accelerated filer"
+}
+}
