@@ -7,9 +7,14 @@ const COST=0.00105; // per fill (fee 0.055% + slip 0.05%)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function getJ(u){for(let k=0;k<3;k++){try{const r=await fetch(u,{headers:{'user-agent':'lumex-research'}});const j=await r.json().catch(()=>null);if(r.ok&&j)return j;if(r.status===503){await sleep(20000);continue}return j}catch(e){await sleep(3000)}}return null}
 const fin=Number.isFinite;
-function ema(v,n){const k=2/(n+1),o=Array(v.length).fill(null);let p=null,s=0;for(let i=0;i<v.length;i++){if(i<n-1){s+=v[i];continue}if(i===n-1){s+=v[i];p=s/n}else p=v[i]*k+p*(1-k);o[i]=p}return o}
-function rsi(c,n=14){const o=Array(c.length).fill(null);let g=0,l=0;for(let i=1;i<c.length;i++){const d=c[i]-c[i-1],G=Math.max(d,0),L=Math.max(-d,0);if(i<=n){g+=G;l+=L;if(i===n){g/=n;l/=n;o[i]=l===0?100:100-100/(1+g/l)}}else{g=(g*(n-1)+G)/n;l=(l*(n-1)+L)/n;o[i]=l===0?100:100-100/(1+g/l)}}return o}
-function atr(b,n=14){const o=Array(b.length).fill(null);let a=null;for(let i=1;i<b.length;i++){const tr=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));if(i<n){a=(a??0)+tr;if(i===n-1)a/=n-1}else{a=i===n?((a*(n-1))+tr)/n:(a*(n-1)+tr)/n}if(i>=n)o[i]=a}return o}
+/* exact copies of the chart's indicator math (stock-studies-0830.js) */
+const ema=(v,n)=>{const k=2/(n+1);let e=null;const o=[];for(let i=0;i<v.length;i++){if(i<n-1){o.push(null);continue}
+   if(e===null){let s=0;for(let j=i-n+1;j<=i;j++)s+=v[j];e=s/n}else e+=k*(v[i]-e);o.push(e)}return o};
+function rsi(c,n=14){const o=Array(c.length).fill(null);if(c.length<=n)return o;let up=0,dn=0;
+  for(let i=1;i<=n;i++){const d=c[i]-c[i-1];up+=Math.max(d,0);dn+=Math.max(-d,0)}up/=n;dn/=n;const v=()=>dn===0?(up===0?50:100):100-100/(1+up/dn);o[n]=v();
+  for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];up=(up*(n-1)+Math.max(d,0))/n;dn=(dn*(n-1)+Math.max(-d,0))/n;o[i]=v()}return o}
+function atr(b,n=14){const o=Array(b.length).fill(null);if(b.length<n+1)return o;const tr=i=>Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));
+  let v=0;for(let i=1;i<=n;i++)v+=tr(i);v/=n;o[n]=v;for(let i=n+1;i<b.length;i++){v=(v*(n-1)+tr(i))/n;o[i]=v}return o}
 /* Same engine as the chart (stock-studies-0830.js virtualTrades) with knobs. p: {sl,tp1,tpPart,rsiGate,trend200,volMult,session,longOnly,htf}
  * Returns closed trades with gross/net return and entry time. */
 function replay(bars,p,ctx={}){
