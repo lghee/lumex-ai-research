@@ -6,9 +6,15 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          B=https://lumex-ai-research2.kpiplus195.workers.dev/stock-hub/v1
-          date -u
-          echo "== scan-status"; curl -s -m 25 "$B/scan-status"; echo
-          echo "== scan no token"; curl -s -m 25 -o /dev/null -w '%{http_code}\n' "$B/scan"
-          echo "== bots"; curl -s -m 25 "$B/bots" | head -c 300; echo
+          pip install -q playwright==1.48.0 && python -m playwright install --with-deps chromium >/dev/null 2>&1
+          mkdir -p out && python .github/diag/shots.py
+          cd out && for f in *.png; do python3 -c "
+          from PIL import Image
+          import sys
+          im=Image.open('$f');w=im.size[0];im=im.convert('RGB');
+          if w>800: im=im.resize((w//2,im.size[1]//2))
+          im.save('$f'.replace('.png','.jpg'),quality=55)" 2>/dev/null || true; done
+          ls -la | head -50
+          tar czf ../shots.tgz *.jpg && cd .. && echo "B64START" && base64 -w 0 shots.tgz && echo && echo "B64END"
