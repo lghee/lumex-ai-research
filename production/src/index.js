@@ -4967,6 +4967,11 @@ export default{
       ctx.waitUntil(import('./stock-scan.mjs').then(m=>m.stockScanTick(env))
         .then(r=>{if(r?.ok===false)console.warn('stock_scan_incomplete',String(r.reason||'').slice(0,55));})
         .catch(e=>console.warn('stock_scan_failed',String(e?.message||e).slice(0,65))));
+    // 2026-12-01: 주식 예약 작업 — the site's stock jobs (SEC·IR·관측·신호 기록·스캐너 보완) run when this calls, not only on visits
+    if(controller.cron==='* * * * *'&&env.AUTO_STOCK_JOBS==='true')
+      ctx.waitUntil(import('./stock-jobs.mjs').then(m=>m.stockJobsTick(env,controller.scheduledTime||Date.now()))
+        .then(r=>{if(r?.ok===false)console.warn('stock_jobs_incomplete',String(r.reason||r.error||r.status||'').slice(0,55));})
+        .catch(e=>console.warn('stock_jobs_failed',String(e?.message||e).slice(0,65))));
     // runs in the minute cron at :02/:07/… so it has its own invocation (the */5 invocation already carries ~20 collectors)
     if(controller.cron==='* * * * *'&&env.AUTO_STOCK_LEAGUE==='true'&&new Date(controller.scheduledTime||Date.now()).getUTCMinutes()%5===2)
       ctx.waitUntil(import('./stock-league.mjs').then(m=>m.stockLeagueRun(env))

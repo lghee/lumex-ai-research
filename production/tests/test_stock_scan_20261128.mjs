@@ -45,7 +45,9 @@ let p=await scanPayload(env,NOW);assert.equal(p.status,200);assert.equal(p.body.
 assert.ok(p.body.items[0].symbol==='S0USDT'&&p.body.items[0].h4&&p.body.items[0].h1,'turnover order, both intervals');
 assert.ok(!p.body.items.some(x=>x.symbol==='S5USDT'),'unranked never scanned');
 const refuse=async()=>({ok:false,status:403,text:async()=>''});
+{const ss=JSON.parse(store.get('stock-scan/v1/status.json'));assert.equal(ss.updated_ms,NOW);assert.equal(ss.last_ok_ms,NOW,'small status for the site monitor');assert.equal(ss.last_batch.done,r.done);}
 r=await stockScanTick(env,{now:NOW+30000,fetchImpl:refuse});assert.equal(r.done,0);assert.equal(r.cursor,BATCH,'all refused → same batch next run');
+{const ss=JSON.parse(store.get('stock-scan/v1/status.json'));assert.equal(ss.updated_ms,NOW+30000);assert.equal(ss.last_ok_ms,NOW,'a refused pass keeps the last good time');}
 let hosts=[];const alt=async u=>{hosts.push(new URL(u).host);return new URL(u).host==='api.bybit.com'?{ok:false,status:403,text:async()=>''}:fx(u);};
 r=await stockScanTick(env,{now:NOW+45000,fetchImpl:alt});assert.ok(r.done>0&&hosts.includes('api.bytick.com'),'second host used');assert.equal(r.cursor,BATCH*2);
 r=await stockScanTick(env,{now:NOW+60000,fetchImpl:fx});assert.equal(r.cursor,BATCH*3%39);

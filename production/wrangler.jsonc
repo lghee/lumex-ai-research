@@ -132,6 +132,7 @@
     "AUTO_STOCK_HUB": "true",
     "AUTO_STOCK_LEAGUE": "true",
     "AUTO_STOCK_SCAN": "true",
+    "AUTO_STOCK_JOBS": "true",
     "AUTO_STOCK_WHALES": "true",
     "DAILY_BACKFILL_DATES": "2026-11-20..2026-11-28",
     "AUTO_TOP50_UNIVERSE": "true",
