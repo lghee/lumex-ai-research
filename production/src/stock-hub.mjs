@@ -263,7 +263,7 @@ export async function collectCandles(env,radar,{now=Date.now(),fetchImpl=fetch}=
 }
 
 /* ───────── public routes /stock-hub/v1/* ───────── */
-export async function candlesFor(env,symbol,interval,{fetchImpl=fetch,now=Date.now()}={}){
+export async function candlesFor(env,symbol,interval,{fetchImpl=fetch,now=Date.now(),preferStore=false}={}){
   const u=await readUniverse(env);const s=u?.stocks?.find(x=>x.symbol===symbol);
   if(!s)return {status:404,body:{ok:false,error:'unknown_symbol'}};
   const frame=INTERVALS[interval];if(!frame)return {status:400,body:{ok:false,error:'interval'}};
@@ -271,7 +271,8 @@ export async function candlesFor(env,symbol,interval,{fetchImpl=fetch,now=Date.n
   const stored=await rget(bucket,candleKey(symbol,interval));
   const age=stored?now-Number(stored.fetched_ms||0):Infinity;
   let bars=null,asOf=0,origin='';
-  if(Array.isArray(stored?.bars)&&stored.bars.length>=2&&age>=0&&age<=FRESH_MS[interval]){bars=stored.bars;asOf=stored.fetched_ms;origin='store';}
+  // preferStore (2026-12-01): research reads the stored copy up to MAX_AGE without asking Bybit (no edge timeouts)
+  if(Array.isArray(stored?.bars)&&stored.bars.length>=2&&age>=0&&age<=(preferStore?MAX_AGE_MS[interval]:FRESH_MS[interval])){bars=stored.bars;asOf=stored.fetched_ms;origin='store';}
   let error=null;
   if(!bars){
     const got=await fetchKline(fetchImpl,symbol,interval,now);
@@ -326,9 +327,10 @@ export async function stockHubRoute(request,env,{fetchImpl=fetch,now=Date.now()}
   if(p==='candles'){
     const symbol=String(url.searchParams.get('symbol')||'').toUpperCase(),interval=String(url.searchParams.get('interval')||'60');
     if(!/^[A-Z0-9]{1,24}USDT$/.test(symbol))return json({ok:false,error:'symbol'},400);
-    const cache=typeof caches!=='undefined'?caches.default:null,key=new Request(`https://stock-hub.cache/${symbol}/${interval}`);
+    const preferStore=url.searchParams.get('prefer')==='store';
+    const cache=typeof caches!=='undefined'?caches.default:null,key=new Request(`https://stock-hub.cache/${symbol}/${interval}${preferStore?'/store':''}`);
     if(cache){const hit=await cache.match(key);if(hit)return hit;}
-    const r=await candlesFor(env,symbol,interval,{fetchImpl,now});
+    const r=await candlesFor(env,symbol,interval,{fetchImpl,now,preferStore});
     const res=json(r.body,r.status,r.status===200?(interval==='D'?300:30):0);
     if(cache&&r.status===200)await cache.put(key,res.clone());
     return res;
