@@ -169,7 +169,9 @@ export async function hyperWhalesRoute(request,env){
  const list=await get(bucket,'latest.json');
  if(!list?.rows?.length)return reply({ok:false,reason:'not_collected'},503);
  if(u.pathname.endsWith('/hyperliquid-whales')){
-  const {cursor,fcursor,retry,...publicList}=list;return reply(publicList);
+  // WordPress Core ≤0.7.85 rejects lists over 80 rows, so the full list is only sent when asked (?rows=250, Core 0.7.86+).
+  const {cursor,fcursor,retry,...publicList}=list,max=u.searchParams.get('rows')==='250'?250:80;
+  return reply(publicList.rows.length>max?{...publicList,rows:publicList.rows.slice(0,max)}:publicList);
  }
  const address=u.searchParams.get('address')?.toLowerCase();
  if(!addr(address)||!list.rows.some(r=>r.address===address))return reply({ok:false},404);

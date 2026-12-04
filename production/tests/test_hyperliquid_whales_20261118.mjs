@@ -52,5 +52,10 @@ const big={leaderboardRows:Array.from({length:600},(_,i)=>({ethAddress:'0x'+(i+1
 const st2=await readLeaderboard(new Response(JSON.stringify(big)));
 assert.equal(st2.candidates.length,200,'up to 200 wallets');assert.equal(new Set(st2.candidates.map(c=>c.address)).size,200,'no duplicates');
 assert.equal(st2.eligible,600);
+// old WordPress Core (≤80 rows) keeps working; Core 0.7.86 asks for the full list
+store.set('market-hub/hyperliquid-whales/v1/latest.json',JSON.stringify({ok:true,schema:'lumex_hyperliquid_whales_v1',source:'Hyperliquid',orders_enabled:false,leaderboard_at_ms:now,rows:st2.candidates,cursor:0,fcursor:0,retry:{}}));
+assert.equal((await (await hyperWhalesRoute(new Request(u+'hyperliquid-whales'),env)).json()).rows.length,80,'default list = 80 rows for old Core');
+assert.equal((await (await hyperWhalesRoute(new Request(u+'hyperliquid-whales?rows=250'),env)).json()).rows.length,200,'?rows=250 = full list');
+assert.equal((await hyperWhalesRoute(new Request(u+'hyperliquid-whale-profile?address='+st2.candidates[150].address),env)).status,503,'wallet 151 is tracked (profile pending)');
 globalThis.fetch=original;
 console.log('PASS 200-wallet pools, positions 10/min + fills 3/min, public whale leaderboard streaming, source numeric validation, cache-only customer reads, position side/fills, bounded scheduling, outage retention');
