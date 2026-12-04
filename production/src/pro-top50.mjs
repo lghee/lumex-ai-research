@@ -47,8 +47,12 @@ export function checkTop50(data,now=Date.now()){
 }
 export async function collectTop50(env,{now=Date.now(),fetchImpl=fetch}={}){
  if(!env?.MARKET_DATA)return {ok:false,reason:'r2_not_bound'};
- const r=await fetchImpl('https://api.bybit.com/v5/market/tickers?category=linear',{
-  method:'GET',headers:{accept:'application/json'},signal:AbortSignal.timeout(7000)});
+ // 2026-12-04: second official Bybit host when an edge is refused (403/451)
+ let r=null;
+ for(const host of ['https://api.bybit.com','https://api.bytick.com']){
+  r=await fetchImpl(host+'/v5/market/tickers?category=linear',{method:'GET',headers:{accept:'application/json'},signal:AbortSignal.timeout(7000)});
+  if(r.ok||![403,451].includes(r.status))break;
+ }
  if(!r.ok)return {ok:false,reason:'bybit_status_'+r.status};
  if(Number(r.headers.get('content-length')||0)>750000)return {ok:false,reason:'body_oversize'};
  const body=await r.text();if(body.length<20||body.length>750000)return {ok:false,reason:'invalid_size'};

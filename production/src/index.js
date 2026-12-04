@@ -537,8 +537,13 @@ function auditCrossFrame(newCsv,otherCsv,newInterval,otherInterval){
     quarter.get(hour).push([ts,o,h,l,c,v]);
   }
   let matched=0;
-  for(const line of csv60.trimEnd().split(/\r?\n/).slice(1)){
+  const lines60=csv60.trimEnd().split(/\r?\n/).slice(1);
+  // 2026-12-04: compare the last 9 days only (at least 7 days must match below). A disagreement deep in already
+  // stored history (XRP 2026-11-10) made every new 1h candidate fail forever; the check is meant for NEW bars.
+  const lastTs=Number((lines60.at(-1)||'').split(',')[0])||0;
+  for(const line of lines60){
     const [ts,o,h,l,c,v]=line.split(',').map(Number);
+    if(ts<lastTs-216*3600000)continue;
     const bars=quarter.get(ts);
     if(!bars||bars.length!==4||bars[0][0]!==ts||bars[3][0]!==ts+2700000)continue;
     matched++;
@@ -935,7 +940,10 @@ async function orchestrate(env,fetchOnly=false,aiOnly=false){
       firstCandleMs:Number(x.head?.customMetadata?.firstCandleMs||0),
       lastCandleMs:Number(x.head?.customMetadata?.lastCandleMs||0),
       fetchedAtMs:Number(x.head?.customMetadata?.fetchedAtMs||0),ready:x.ready}));
-    if(!fetchOnly && !aiOnly && enabled(env,'AUTO_RESEARCH')){
+    // 2026-12-04: the AI research lab was removed from WordPress Core; its /research-lab/ routes answer 401.
+    // Only call them if the lab is explicitly brought back (LUMEX_RESEARCH_LAB_WP=true).
+    const labWp=env.LUMEX_RESEARCH_LAB_WP==='true';
+    if(labWp && !fetchOnly && !aiOnly && enabled(env,'AUTO_RESEARCH')){
       if(ready.length){
         try{
           const tick=await callWP(env,'tick','POST',{});
@@ -944,7 +952,7 @@ async function orchestrate(env,fetchOnly=false,aiOnly=false){
         }catch(error){summary.errors.push(`research_${safeError(error)}`);console.error('research_orchestration_error',safeError(error));}
       }else summary.research={processed:0,reason:'no_fresh_market_data'};
     }
-    if(!fetchOnly && !aiOnly && enabled(env,'AUTO_RESEARCH') && ready.length){
+    if(labWp && !fetchOnly && !aiOnly && enabled(env,'AUTO_RESEARCH') && ready.length){
       try{summary.forward=await runForward(env,ready);}
       catch(error){summary.forward={recorded:0,error:safeError(error)};
         summary.errors.push(`forward_${safeError(error)}`);console.error('forward_observation_error',safeError(error));}
@@ -993,7 +1001,7 @@ async function orchestrate(env,fetchOnly=false,aiOnly=false){
   state.lastRun=now;state.lastSummary=summary;state.errors.push(...summary.errors);
   await writeScheduler(env,state);
   // Optional site-side observability; a failing telemetry request must not lose completed research.
-  if(!fetchOnly && env.LUMEX_AI_LAB_WORKER_TOKEN){
+  if(!fetchOnly && env.LUMEX_AI_LAB_WORKER_TOKEN && env.LUMEX_RESEARCH_LAB_WP==='true'){
     try{await callWP(env,'telemetry','POST',{timestamp:Math.floor(now/1000),ready_markets:summary.ready_markets||0,summary:summary.research||{},fetches:summary.market_fetches,markets:summary.markets||[],forward:summary.forward,ai:summary.ai,errors:summary.errors});}
     catch(error){console.error('telemetry_failed',safeError(error));}
   }
@@ -1010,6 +1018,7 @@ async function processJob(env,job){
   }
   if(job.kind==='research'){
     if(!enabled(env,'AUTO_RESEARCH'))return {skipped:'auto_research_off'};
+    if(env.LUMEX_RESEARCH_LAB_WP!=='true')return {skipped:'research_lab_retired'};
     const ready=(await getMarketInventory(env,Date.now())).filter(x=>x.ready);
     if(!ready.length)return {processed:0,reason:'no_fresh_market_data'};
     const tick=await callWP(env,'tick','POST',{});
@@ -3142,7 +3151,7 @@ export async function pollCloudflareBinanceCapture(env,now=Date.now()){
   if(prev?.schema!=='lumex_binance_cloudflare_status_v1')prev=null;
   let cursorSession=String(prev?.session_id||''),afterSeq=Number(prev?.checkpoint_seq||0);
   if(!Number.isSafeInteger(afterSeq)||afterSeq<0)return {ok:false,reason:'invalid_previous_checkpoint'};
-  let totalAccepted=0,totalFrames=0,totalReadback=0,gap=false,sessionChanged=false;
+  let totalAccepted=0,totalFrames=0,totalReadback=0,gap=false,sessionChanged=false,skipped=0;
   let sourceState=null,finished=false;
   try{
     for(let batch=0;batch<4;batch++){
@@ -3169,10 +3178,13 @@ export async function pollCloudflareBinanceCapture(env,now=Date.now()){
       }
       let nextSeq=afterSeq,items=[];
       for(const item of payload.frames){
-        if(!Number.isSafeInteger(item?.seq)||item.seq<=nextSeq||
-           item.seq>payload.latest_seq||decodeBinanceLiquidations(item.frame,now).length!==1)
+        if(!Number.isSafeInteger(item?.seq)||item.seq<=nextSeq||item.seq>payload.latest_seq)
           throw Error('cloudflare_container_frame_invalid');
         nextSeq=item.seq;
+        // 2026-12-04: a frame older than 10 minutes (left in the buffer after a stall) or not a supported
+        // liquidation is skipped and the cursor moves past it. Throwing here kept the checkpoint on the same
+        // frame forever (capture stopped). Skipped frames are counted, never stored.
+        if(decodeBinanceLiquidations(item.frame,now).length!==1){skipped++;gap=true;continue;}
         items.push(item.frame);
       }
       if(items.length){
@@ -3213,7 +3225,7 @@ export async function pollCloudflareBinanceCapture(env,now=Date.now()){
         continuous_since_ms:since,
         accepted_this_poll:totalAccepted,frames_this_poll:totalFrames,
         total_accepted:Number(prev?.total_accepted||0)+totalAccepted,
-        r2_readback_this_poll:totalReadback,
+        r2_readback_this_poll:totalReadback,skipped_frames:skipped,
         source_r2_readback_verified:totalReadback>0||
           prev?.source_r2_readback_verified===true,
         observed_only:true,complete_market_capture:false,

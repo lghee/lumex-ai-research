@@ -492,6 +492,10 @@ def refresh_gate_futures_candles(symbol: str, interval: int, out: Path, previous
             if ts<=last:
                 old_row=old[int((ts-int(old[0,0]))//step)]
                 if suspect_candle(points[ts]) or not np.allclose(old_row,points[ts],rtol=1e-9,atol=1e-8):
+                    # 2026-12-04: Gate revised an already stored bar. For 15m/1h/4h the whole needed history fits in
+                    # Gate's window, so rebuild it fresh from the same provider instead of refusing every run forever
+                    # (1h refresh was stuck this way). The accumulated 5m archive keeps failing closed.
+                    if interval!=5:return fetch_gate_futures_candles(symbol,interval,out)
                     raise ResearchError('gate_revised_or_unverified_overlap')
         repair_gate_range(symbol,interval,points,last+step,latest)
         appended=[points[ts] for ts in range(last+step,latest+step,step)]

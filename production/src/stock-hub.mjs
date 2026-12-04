@@ -103,14 +103,21 @@ export function buildUniverse(instrumentRows,summaryRows,now){
   return {ok:stocks.length>0,schema:'lumex_stock_universe_v1',source:'Bybit v5 instruments-info · instrument-summary (category=linear)',
     updated_ms:now,tradfi:[...tradfi].sort(),stocks,count:stocks.length};
 }
-async function getJson(fetchImpl,url,max=3000000){
-  const r=await fetchImpl(url,{headers:{accept:'application/json'},signal:AbortSignal.timeout(8000)});
-  if(!r.ok)throw Error('http_'+r.status);const t=await r.text();if(t.length<10||t.length>max)throw Error('size');return JSON.parse(t);
+async function getJson(fetchImpl,url,max=3000000,alt=false){
+  // 2026-12-04: Bybit refuses some Cloudflare edges (403 in about half of the 5-minute runs). The second official
+  // host is tried before the run gives up (same API, same data).
+  const urls=alt&&url.startsWith(BYBIT+'/')?[url,'https://api.bytick.com'+url.slice(BYBIT.length)]:[url];let last=null;
+  for(const u of urls){
+    const r=await fetchImpl(u,{headers:{accept:'application/json'},signal:AbortSignal.timeout(8000)});
+    if(!r.ok){last=Error('http_'+r.status);if([403,451].includes(r.status))continue;throw last;}
+    const t=await r.text();if(t.length<10||t.length>max)throw Error('size');return JSON.parse(t);
+  }
+  throw last;
 }
 async function bybitPages(fetchImpl,path){
   const rows=[];let cursor='';
   for(let i=0;i<6;i++){
-    const j=await getJson(fetchImpl,`${BYBIT}${path}${path.includes('?')?'&':'?'}limit=1000${cursor?'&cursor='+encodeURIComponent(cursor):''}`);
+    const j=await getJson(fetchImpl,`${BYBIT}${path}${path.includes('?')?'&':'?'}limit=1000${cursor?'&cursor='+encodeURIComponent(cursor):''}`,3000000,true);
     if(j?.retCode!==0||!Array.isArray(j?.result?.list))throw Error('bybit_schema');
     rows.push(...j.result.list);cursor=String(j.result.nextPageCursor||'');if(!cursor)return rows;
   }
@@ -170,7 +177,7 @@ export async function collectStockHub(env,{now=Date.now(),fetchImpl=fetch}={}){
       if(u.ok){universe=u;await rput(bucket,'universe.json',u);}
     }catch(e){if(!universe?.ok)return {ok:false,reason:'universe_'+String(e?.message||e).slice(0,30)};}
   }
-  let tickers;try{const j=await getJson(fetchImpl,`${BYBIT}/v5/market/tickers?category=linear`);if(j?.retCode!==0||!Array.isArray(j?.result?.list))throw Error('schema');tickers=j.result.list;}
+  let tickers;try{const j=await getJson(fetchImpl,`${BYBIT}/v5/market/tickers?category=linear`,3000000,true);if(j?.retCode!==0||!Array.isArray(j?.result?.list))throw Error('schema');tickers=j.result.list;}
   catch(e){return {ok:false,reason:'tickers_'+String(e?.message||e).slice(0,30)};}
   const latest=await rget(bucket,'close-latest.json');
   const due=closeDue(now,latest?.date);

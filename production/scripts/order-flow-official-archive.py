@@ -3,7 +3,7 @@
 NO orders, private keys, data interpolation, geoblocking bypass or synthetic candles.
 Run with --out <dir>. Upload only if exit 0 and log says all 8 markets verified.
 """
-import argparse, csv, datetime as dt, hashlib, io, json, pathlib, time, urllib.request, zipfile
+import argparse, csv, datetime as dt, hashlib, io, json, pathlib, time, urllib.error, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 UTC=dt.timezone.utc
@@ -35,6 +35,8 @@ def specs(symbol,market,first,last_day):
         else:
             suffix=m.strftime('%Y-%m')
             yield f'{ROOT}{prefix}/monthly/klines/{base}/1h/{base}-1h-{suffix}.zip'
+class NotPublished(Exception):
+    pass
 def download(url):
     # No user-supplied URL; pinned HTTPS public archive hostname.
     if not url.startswith(ROOT):raise ValueError('unapproved archive url')
@@ -48,6 +50,12 @@ def download(url):
                 if len(payload)>MAX_ZIP:raise ValueError('archive oversized')
                 if len(payload)<100:raise ValueError('archive too short')
                 return payload
+        except urllib.error.HTTPError as e:
+            # Binance publishes a month's archive a few days after month end and each day's file some hours
+            # after midnight UTC. 404 = not published yet (handled by build), never retried as an error.
+            if e.code==404:raise NotPublished(url)
+            if attempt==2:raise
+            time.sleep(1+attempt)
         except Exception:
             if attempt==2:raise
             time.sleep(1+attempt)
@@ -87,8 +95,24 @@ def build(symbol,market,first,last_day,now,out):
     last_ms=int(dt.datetime.combine(last_day,dt.time.max,tzinfo=UTC).timestamp()*1000)
     rows={}
     origins=[]
-    for url in urls:
-        data=download(url)
+    queue=list(urls)
+    while queue:
+        url=queue.pop(0)
+        try:
+            data=download(url)
+        except NotPublished:
+            if '/monthly/' in url:
+                # Month archive not published yet: use that month's daily files instead (same official source).
+                ym=url.rsplit('-1h-',1)[1][:7];y,mo=int(ym[:4]),int(ym[5:7])
+                d=max(first,dt.date(y,mo,1));end=min(last_day,(dt.date(y+1,1,1) if mo==12 else dt.date(y,mo+1,1))-dt.timedelta(days=1))
+                daily=[]
+                while d<=end:
+                    daily.append(url.replace('/monthly/','/daily/').rsplit('-1h-',1)[0]+'-1h-'+d.strftime('%Y-%m-%d')+'.zip');d+=dt.timedelta(days=1)
+                queue[0:0]=daily;print('MONTHLY_NOT_PUBLISHED_USING_DAILY',symbol,market,ym,flush=True);continue
+            day=dt.date.fromisoformat(url.rsplit('-1h-',1)[1][:10])
+            if (last_day-day).days<=1:  # gaps are still refused by the continuity check below
+                print('LATEST_DAY_NOT_PUBLISHED',symbol,market,day,flush=True);continue
+            raise ValueError('archive missing '+url)
         collected=read_archive(data,url,first_ms,last_ms)
         for t,row in collected.items():
             if t in rows and rows[t]!=row:raise ValueError('conflicting archives '+url)

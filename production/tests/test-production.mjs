@@ -51,7 +51,7 @@ globalThis.fetch=async (url,opts)=>{
 };
 const R2=new Store();const queue={send:async x=>{queued.push(x);}};
 const metrics={trades:35,net_return_pct:1,mdd_pct:3,profit_factor:1.25,win_rate_pct:55};
-const env={MARKET_DATA:R2,RESEARCH_QUEUE:queue,LUMEX_ADMIN_API_TOKEN:'a'.repeat(40),LUMEX_AI_LAB_WORKER_TOKEN:'w'.repeat(64),LUMEX_CONTAINER_KEY:'k'.repeat(40),OPENAI_API_KEY:'key-not-real',LUMEX_SITE_URL:'https://lumexbot.com',AUTO_FETCH:'false',AUTO_RESEARCH:'false',AUTO_AI:'false',RESEARCH_BATCHES_PER_TICK:'1'};
+const env={MARKET_DATA:R2,RESEARCH_QUEUE:queue,LUMEX_ADMIN_API_TOKEN:'a'.repeat(40),LUMEX_AI_LAB_WORKER_TOKEN:'w'.repeat(64),LUMEX_CONTAINER_KEY:'k'.repeat(40),OPENAI_API_KEY:'key-not-real',LUMEX_SITE_URL:'https://lumexbot.com',LUMEX_RESEARCH_LAB_WP:'true',AUTO_FETCH:'false',AUTO_RESEARCH:'false',AUTO_AI:'false',RESEARCH_BATCHES_PER_TICK:'1'};
 let fetchRequests=[];
 env.RESEARCH_CONTAINER={getByName:(name)=>{
   assert.equal(name,'primary-research');
@@ -133,4 +133,8 @@ R2.records.set('market/BTCUSDT_5.csv',{...previousObject,meta:{...previousObject
 const infoOld=await (await handler.fetch(new Request('https://worker/status',{headers:{authorization:'Bearer '+env.LUMEX_ADMIN_API_TOKEN}}),env)).json();
 assert.equal(infoOld.markets.find(x=>x.symbol==='BTCUSDT'&&x.interval_min===5).ready,false);
 R2.records.set('market/BTCUSDT_5.csv',previousObject);
+// 2026-12-04: the research lab was removed from WordPress; without the explicit flag nothing calls /research-lab/
+{const before=eventHistory.length;env.LUMEX_RESEARCH_LAB_WP='false';env.AUTO_RESEARCH='true';env.AUTO_FETCH='true';
+ await consume('orchestrate');await consume('research');
+ assert.equal(eventHistory.length,before,'retired research lab: no WordPress /research-lab/ calls');}
 console.log('PASS market quality v2: 90d+warmup, zero/flat quarantine, no overwrite, legacy backtest blocked');
