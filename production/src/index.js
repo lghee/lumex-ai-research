@@ -3270,6 +3270,36 @@ export async function cloudflareBinanceHealth(env,now=Date.now()){
     cron_retirement_allowed:false};
 }
 
+async function top50Chain(env){
+  return import('./pro-top50.mjs').then(m=>m.collectTop50(env)).then(async r=>{
+    if(r?.ok!==true){
+      console.warn('top50_public_universe_unavailable',String(r?.reason||'unverified').slice(0,65));return r;
+    }
+    const x=await (await import('./pro-venue-matrix.mjs')).collectVenueMatrix(env);
+    if(x?.ok!==true)console.warn('top50_venue_matrix_incomplete',String(x?.reason||'unverified').slice(0,65));
+    // PRO 50 scanner: rolling hourly history, batched multi-timeframe regimes, served snapshot.
+    const y=await (await import('./pro50-scanner.mjs')).updatePro50(env).catch(()=>({ok:false,reason:'exception'}));
+    if(y?.ok!==true)console.warn('pro50_scanner_incomplete',String(y?.reason||'unverified').slice(0,65));
+    return r;
+  }).catch(()=>console.warn('top50_public_universe_collect_failed'));
+}
+/** Retry the Bybit-fed collectors whose 5-minute run was refused (see the minute cron). */
+export async function bybitStaleRetry(env,now=Date.now(),{stock=null,top50=null}={}){
+  const bucket=env.MARKET_DATA;if(!bucket)return {ok:false,reason:'r2_missing'};
+  const out={stock:false,top50:false};
+  if(env.AUTO_STOCK_HUB==='true'){
+    let st=null;try{const o=await bucket.get('stock-hub/v1/status.json');st=o?await o.json():null;}catch{}
+    if(!st||!(now-Number(st.updated_ms||0)<6*60000)){
+      out.stock=true;await (stock||(await import('./stock-hub.mjs')).collectStockHub)(env);}
+  }
+  if(env.AUTO_TOP50_UNIVERSE==='true'){
+    const h=await bucket.head('market-hub/universe/bybit-linear-top50-v1.json').catch(()=>null);
+    const at=h?.uploaded?new Date(h.uploaded).getTime():0;
+    if(!(now-at<6*60000)){out.top50=true;await (top50||top50Chain)(env);}
+  }
+  return {ok:true,...out};
+}
+
 const OPS_PREFIX='market-hub/ops/v1/';
 const OPS_COINS=['BTC','ETH','SOL','XRP'];
 function opsVerdict(id,enabled,healthy,ageSeconds=null,detail=''){
@@ -4995,16 +5025,12 @@ export default{
         .then(r=>{if(r?.ok===false)console.warn('stock_whales_incomplete',String(r.reason||JSON.stringify(r.errors||{})).slice(0,80));})
         .catch(e=>console.warn('stock_whales_failed',String(e?.message||e).slice(0,65))));
     if(controller.cron==='*/5 * * * *'&&env.AUTO_TOP50_UNIVERSE==='true')
-      ctx.waitUntil(import('./pro-top50.mjs').then(m=>m.collectTop50(env)).then(async r=>{
-        if(r?.ok!==true){
-          console.warn('top50_public_universe_unavailable',String(r?.reason||'unverified').slice(0,65));return;
-        }
-        const x=await (await import('./pro-venue-matrix.mjs')).collectVenueMatrix(env);
-        if(x?.ok!==true)console.warn('top50_venue_matrix_incomplete',String(x?.reason||'unverified').slice(0,65));
-        // PRO 50 scanner: rolling hourly history, batched multi-timeframe regimes, served snapshot.
-        const y=await (await import('./pro50-scanner.mjs')).updatePro50(env).catch(()=>({ok:false,reason:'exception'}));
-        if(y?.ok!==true)console.warn('pro50_scanner_incomplete',String(y?.reason||'unverified').slice(0,65));
-      }).catch(()=>console.warn('top50_public_universe_collect_failed')));
+      ctx.waitUntil(top50Chain(env));
+    // 2026-12-04: Bybit refuses roughly half of the 5-minute runs (403 on both official hosts, depends on the
+    // Cloudflare location). A minute run usually lands elsewhere, so a missed stock radar / top-50 update is retried
+    // once at :01 or :03 when its last write is older than 6 minutes.
+    if(controller.cron==='* * * * *'&&[1,3].includes(new Date(controller.scheduledTime||Date.now()).getUTCMinutes()%5))
+      ctx.waitUntil(bybitStaleRetry(env,Date.now()).catch(e=>console.warn('bybit_stale_retry_failed',String(e?.message||e).slice(0,60))));
     // 외부 감시: site home, WordPress health (order scheduler, live accounts), league/ledger freshness → operator Telegram.
     if(controller.cron==='*/5 * * * *'&&env.AUTO_SITE_MONITOR==='true')
       ctx.waitUntil(import('./site-monitor.mjs').then(m=>m.siteMonitorTick(env)).then(r=>{
