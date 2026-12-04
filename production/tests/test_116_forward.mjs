@@ -32,7 +32,7 @@ globalThis.fetch=async(url,o={})=>{
   if(path.endsWith('/telemetry')){writes.push(JSON.parse(o.body));return Response.json({ok:true});}
   throw Error('unexpected endpoint: '+path);
 };
-const env={AUTO_FETCH:'false',AUTO_RESEARCH:'true',AUTO_AI:'false',LUMEX_SITE_URL:'https://lumexbot.com',
+const env={AUTO_FETCH:'false',AUTO_RESEARCH:'true',LUMEX_RESEARCH_LAB_WP:'true',AUTO_AI:'false',LUMEX_SITE_URL:'https://lumexbot.com',
   LUMEX_AI_LAB_WORKER_TOKEN:'w'.repeat(64),LUMEX_CONTAINER_KEY:'k'.repeat(40),MARKET_DATA:r2,
   RESEARCH_CONTAINER:{getByName:()=>({fetch:async(url,o)=>{
     assert.equal(new URL(url).pathname,'/observe');const v=JSON.parse(o.body);

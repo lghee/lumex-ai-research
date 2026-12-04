@@ -42,7 +42,8 @@ let old60=await R2.head('market/BTCUSDT_60.csv');
 assert.equal(old60.customMetadata.quality,'verified');
 // Inflated volume on one fully completed hour must be caught before R2 write.
 const lines=clean60.trimEnd().split('\n');
-const fields=lines[500].split(',');fields[5]='400';lines[500]=fields.join(',');
+// 2026-12-04: the check covers the last 9 days, so the corrupted hour is a recent one (30 hours back).
+const bad=lines.length-30;const fields=lines[bad].split(',');fields[5]='400';lines[bad]=fields.join(',');
 csv=lines.join('\n')+'\n';
 const corrupted=await run(60);
 assert(corrupted.retried,'cross-frame mismatch must reject update');

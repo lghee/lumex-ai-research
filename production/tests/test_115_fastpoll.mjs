@@ -4,7 +4,7 @@ const source=(await readFile(new URL('../src/index.js',import.meta.url),'utf8'))
  .replace("import { DurableObject } from 'cloudflare:workers';",'class DurableObject {}');
 const handler=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).default;
 const queue=[];
-const env={AUTO_FETCH:'true',AUTO_RESEARCH:'true',AUTO_AI:'false',
+const env={AUTO_FETCH:'true',AUTO_RESEARCH:'true',LUMEX_RESEARCH_LAB_WP:'true',AUTO_AI:'false',
   LUMEX_ADMIN_API_TOKEN:'z'.repeat(40),
   RESEARCH_QUEUE:{send:async msg=>{queue.push(msg)}}};
 for(const cron of ['* * * * *','*/5 * * * *']){
