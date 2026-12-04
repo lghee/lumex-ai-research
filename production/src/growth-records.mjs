@@ -156,26 +156,26 @@ export function caseStats(items){
   return {cases:items.length,checked_24h:done.length,with_whale_24h:w24,with_whale_24h_pct:done.length?r2(w24/done.length*100):null,avg_24h_pct:avg(done,'h24'),
     checked_1h:h1.length,with_whale_1h:w1,with_whale_1h_pct:h1.length?r2(w1/h1.length*100):null,avg_1h_pct:avg(h1,'h1')};
 }
-/** 5-minute cron: scan 8 tracked profiles, open new cases, fill up to 8 due price checks. */
+/** 5-minute cron: scan 20 tracked profiles (200 wallets ≈ 50 min), open new cases, fill up to 16 due price checks. */
 export async function collectWhaleCases(env,{now=Date.now(),fetchImpl=fetch}={}){
   const bucket=env?.MARKET_DATA;if(!bucket)return {ok:false,reason:'r2_missing'};
   const st=(await rget(bucket,'whale-cases.json').catch(()=>null))||{items:[],cursor:0};
   const board=await bucket.get('market-hub/hyperliquid-whales/v1/latest.json').then(o=>o?o.json():null).catch(()=>null);
   const rows=Array.isArray(board?.rows)?board.rows:[];const seen=new Set(st.items.map(c=>c.id));let added=0;
-  for(let k=0;k<Math.min(8,rows.length);k++){
+  for(let k=0;k<Math.min(20,rows.length);k++){
     const row=rows[(Number(st.cursor||0)+k)%rows.length];
     const prof=await bucket.get('market-hub/hyperliquid-whales/v1/profiles/'+row.address+'.json').then(o=>o?o.json():null).catch(()=>null);
     for(const c of casesFromProfile(prof,row,now,seen)){st.items.push(c);seen.add(c.id);added++;}
   }
-  st.cursor=rows.length?(Number(st.cursor||0)+8)%rows.length:0;
+  st.cursor=rows.length?(Number(st.cursor||0)+20)%rows.length:0;
   let calls=0;
   for(const c of st.items.filter(x=>x.status==='pending').sort((a,b)=>a.ts-b.ts)){
-    if(calls>=8)break;
+    if(calls>=16)break;
     if(!(c.base>0)){calls++;const p=await priceAt(fetchImpl,c.symbol,c.ts).catch(()=>null);
       if(p===false){c.status='no_market';continue;}
       if(p>0)c.base=p;else if(++c.tries>=4){c.status='missing';continue;}else continue;}
     for(const [k,ms] of Object.entries(CHECKS)){
-      if(c.after[k]||now<c.ts+ms+2*MIN||calls>=8)continue;
+      if(c.after[k]||now<c.ts+ms+2*MIN||calls>=16)continue;
       calls++;const p=await priceAt(fetchImpl,c.symbol,c.ts+ms).catch(()=>null);
       if(p>0)applyCheck(c,k,p);else if(now>c.ts+ms+3*HOUR)c.after[k]={missing:true};
     }
