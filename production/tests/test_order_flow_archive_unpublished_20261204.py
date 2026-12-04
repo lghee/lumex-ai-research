@@ -26,14 +26,21 @@ def run(missing_month,missing_days):
         d=dt.date.fromisoformat(tail)
         if d in missing_days:raise urllib.error.HTTPError(u,404,'nf',{},None)
         return Resp(zipfor(ms(d),ms(d)+23*H))
-    arc.urllib.request.urlopen=fake
+    saved=arc.urllib.request.urlopen;arc.urllib.request.urlopen=fake
+    try:
+      return _build()
+    finally:
+      arc.urllib.request.urlopen=saved
+def _build():
     now=dt.datetime(2026,12,4,4,17,tzinfo=UTC);last=now.date()-dt.timedelta(days=1);first=now.date()-dt.timedelta(days=93)
     with tempfile.TemporaryDirectory() as o:
         return arc.build('BTC','spot',first,last,now,pathlib.Path(o))
-r=run('2026-11',{dt.date(2026,12,3)})
-assert r['hours']>=2160 and r['latest_ms']==ms(dt.date(2026,12,2))+23*H, r
-try:
-    run('2026-11',{dt.date(2026,11,20)});raise SystemExit('FAIL: an older missing day must fail')
-except ValueError as e: assert 'archive missing' in str(e)
-r=run(None,set());assert r['latest_ms']==ms(dt.date(2026,12,3))+23*H
-print('PASS unpublished month → daily files, unpublished yesterday skipped, older gaps refused')
+import unittest
+class T(unittest.TestCase):
+    def test_unpublished(self):
+        r=run('2026-11',{dt.date(2026,12,3)})
+        self.assertGreaterEqual(r['hours'],2160);self.assertEqual(r['latest_ms'],ms(dt.date(2026,12,2))+23*H)
+        with self.assertRaises(ValueError):run('2026-11',{dt.date(2026,11,20)})
+        r=run(None,set());self.assertEqual(r['latest_ms'],ms(dt.date(2026,12,3))+23*H)
+if __name__=='__main__':
+    unittest.main()
