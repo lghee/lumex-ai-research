@@ -1,57 +1,45 @@
 #!/usr/bin/env python3
-"""One-off probe of public memecoin data endpoints. Prints status and a trimmed shape only."""
-import json, urllib.request, urllib.error, time
+"""One-off probe (round 2): exact shapes, spaced to respect free rate limits."""
+import json, urllib.request, urllib.error, time, base64, struct
 UA = {"User-Agent": "LUMEX public-data-research/1.0", "Accept": "application/json"}
-def get(u, method="GET", body=None):
-    req = urllib.request.Request(u, data=body, method=method, headers={**UA, **({"Content-Type": "application/json"} if body else {})})
-    t = time.time()
+def get(u, body=None):
+    req = urllib.request.Request(u, data=body, method="POST" if body else "GET", headers={**UA, **({"Content-Type": "application/json"} if body else {})})
     try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            raw = r.read(3_000_000); return r.status, raw, round(time.time() - t, 2), dict(r.headers)
-    except urllib.error.HTTPError as e:
-        return e.code, e.read(300), round(time.time() - t, 2), dict(e.headers)
-    except Exception as e:
-        return "ERR " + type(e).__name__, b"", 0, {}
-def trim(x, d=0):
-    if d > 3: return "…"
-    if isinstance(x, dict): return {k: trim(v, d + 1) for k, v in list(x.items())[:28]}
-    if isinstance(x, list): return [trim(v, d + 1) for v in x[:2]] + ([f"…{len(x)} items"] if len(x) > 2 else [])
-    if isinstance(x, str) and len(x) > 70: return x[:70] + "…"
-    return x
-def show(name, u, **kw):
-    s, raw, dt, h = get(u, **kw)
-    rl = {k: v for k, v in h.items() if "limit" in k.lower() or k.lower() in ("server", "cf-ray")}
-    print(f"\n=== {name} {s} {dt}s {len(raw)}B {rl}")
-    try: print(json.dumps(trim(json.loads(raw)), ensure_ascii=False)[:2600])
-    except Exception: print(raw[:300])
-    try: return json.loads(raw)
-    except Exception: return None
-G = "https://api.geckoterminal.com/api/v2"
-d = show("gt dexes", G + "/networks/solana/dexes?page=1")
-if d:
-    ids = [x["id"] for x in d.get("data", [])]
-    print("PUMP_DEX_IDS", [i for i in ids if "pump" in i])
-    for p in (2, 3):
-        dd = get(G + f"/networks/solana/dexes?page={p}")[1]
-        try: print("PUMP_DEX_IDS p", p, [x["id"] for x in json.loads(dd)["data"] if "pump" in x["id"]])
-        except Exception: pass
-for dex in ("pumpswap", "pump-fun", "pump_fun", "pumpfun"):
-    r = show(f"gt pools {dex}", G + f"/networks/solana/dexes/{dex}/pools?sort=h24_volume_usd_desc&page=1")
-    if r and r.get("data"):
-        pool = r["data"][0]["attributes"]["address"]
-        show(f"gt trades {dex}", G + f"/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=2000")
-show("gt new_pools", G + "/networks/solana/new_pools?page=1")
+        with urllib.request.urlopen(req, timeout=20) as r: return r.status, json.loads(r.read(3_000_000))
+    except urllib.error.HTTPError as e: return e.code, e.read(300)
+    except Exception as e: return "ERR " + type(e).__name__, None
+def p(name, s, x, n=2200):
+    print(f"\n=== {name} {s}"); print(json.dumps(x, ensure_ascii=False)[:n] if not isinstance(x, bytes) else x)
+G = "https://api.geckoterminal.com/api/v2/networks/solana"
+s, sw = get(G + "/dexes/pumpswap/pools?sort=h24_volume_usd_desc&page=1&include=base_token"); p("gt pumpswap pool[0]", s, sw["data"][0] if s == 200 else sw)
+if s == 200:
+    print("INCLUDED[0]", json.dumps((sw.get("included") or [None])[0])[:700])
+    print("POOLS", [(d["attributes"]["name"], round(float(d["attributes"]["volume_usd"]["h24"] or 0))) for d in sw["data"][:20]])
+time.sleep(4)
+s, pf = get(G + "/dexes/pump-fun/pools?sort=h24_volume_usd_desc&page=1"); p("gt pump-fun pool[0]", s, pf["data"][0] if s == 200 else pf)
+if s == 200: print("PF POOLS", [(d["attributes"]["name"], d["attributes"]["address"], round(float(d["attributes"]["volume_usd"]["h24"] or 0)), d["attributes"].get("market_cap_usd"), d["attributes"]["fdv_usd"]) for d in pf["data"][:8]])
+time.sleep(4)
+if s == 200:
+    # several pools to see trade sizes
+    for d in pf["data"][:1] + (sw["data"][2:3] if isinstance(sw, dict) else []):
+        a = d["attributes"]["address"]
+        st, tr = get(G + f"/pools/{a}/trades"); 
+        if st == 200:
+            print(f"\n=== trades {d['attributes']['name']} n={len(tr['data'])}")
+            print(json.dumps(tr["data"][0])[:1200])
+            vols = sorted((float(t["attributes"]["volume_in_usd"]) for t in tr["data"]), reverse=True)[:8]; print("TOP_USD", [round(v) for v in vols])
+            ts = [t["attributes"]["block_timestamp"] for t in tr["data"]]; print("SPAN", ts[-1], ts[0])
+        else: p("trades err", st, tr)
+        time.sleep(4)
+    st, tr = get(G + f"/pools/{sw['data'][2]['attributes']['address']}/trades?trade_volume_in_usd_greater_than=1000"); print("FILTERED n", st, len(tr["data"]) if st == 200 else tr)
+    time.sleep(3)
+    # bonding curve account decode
+    addrs = [d["attributes"]["address"] for d in pf["data"][:5]]
+    st, acc = get("https://api.mainnet-beta.solana.com", json.dumps({"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [addrs, {"encoding": "base64"}]}).encode())
+    for a, v in zip(addrs, (acc or {}).get("result", {}).get("value", [])):
+        if not v: print("ACC none", a); continue
+        raw = base64.b64decode(v["data"][0]); print("ACC", a, v["owner"], len(raw))
+        vt, vs, rt, rs, sup = struct.unpack_from("<QQQQQ", raw, 8); done = raw[48]
+        print("  vtok", vt, "vsol", vs, "rtok", rt, "rsol", rs, "supply", sup, "complete", done, "progress%", round((1 - rt / 793_100_000_000_000) * 100, 2))
 P = "https://api.dexpaprika.com"
-show("dp dexes", P + "/networks/solana/dexes?limit=50")
-for dex in ("pumpswap", "pump-fun", "pumpfun"):
-    r = show(f"dp pools {dex}", P + f"/networks/solana/dexes/{dex}/pools?limit=5&order_by=volume_usd&sort=desc")
-    try:
-        pid = r["pools"][0]["id"]; show(f"dp tx {dex}", P + f"/networks/solana/pools/{pid}/transactions?limit=5")
-    except Exception: pass
-for u in ("https://frontend-api-v3.pump.fun/coins?offset=0&limit=3&sort=market_cap&order=DESC&includeNsfw=false",
-          "https://frontend-api-v3.pump.fun/coins/king-of-the-hill?includeNsfw=false",
-          "https://frontend-api-v3.pump.fun/coins/currently-live?limit=3&offset=0&includeNsfw=false",
-          "https://advanced-api-v2.pump.fun/coins/list?sortBy=creationTime&limit=3",
-          "https://docs.pump.fun", "https://api.pump.fun/"):
-    show("pump " + u.split("//")[1][:60], u)
-show("solana rpc", "https://api.mainnet-beta.solana.com", method="POST", body=json.dumps({"jsonrpc":"2.0","id":1,"method":"getSlot"}).encode())
+s, x = get(P + "/networks/solana/pools/search?dex=pumpswap&limit=3&order_by=volume_usd&sort=desc"); p("dp search", s, x, 1500)
