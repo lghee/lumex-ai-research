@@ -4951,6 +4951,9 @@ export default{
     if(url.pathname==='/market-hub/v1/memecoin-radar-ingest')
       return import('./memecoin-radar.mjs').then(m=>m.ingestMemecoinOidc(request,env,verifyGithubMemecoinOidc))
         .catch(()=>respond({ok:false,error:'memecoin_ingest_unavailable'},503));
+    if(url.pathname==='/market-hub/v1/memecoin-radar-health')
+      return import('./memecoin-radar.mjs').then(m=>m.memecoinHealthRoute(request,env))
+        .catch(()=>respond({ok:false,error:'memecoin_health_unavailable'},503));
     if(url.pathname==='/market-hub/v1/memecoin-radar')
       return import('./memecoin-radar.mjs').then(m=>m.memecoinPublicRoute(request,env))
         .catch(()=>respond({ok:false,error:'memecoin_radar_unavailable'},503));
