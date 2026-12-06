@@ -151,6 +151,11 @@ export async function storeClean(bucket,clean,now=Date.now()){
   }catch{return {ok:false,error:'r2_write_or_readback_unavailable'}}
   return {ok:true,received:clean.trades.length,kept_24h:trades.length,graduated:clean.graduated.length,bonding:clean.bonding.length,orders_enabled:false};
 }
+/** Ops: last Worker cron result (status codes and counts only). */
+export async function memecoinHealthRoute(request,env){
+  let d=null;try{d=await (await env.MARKET_DATA?.get(PREFIX+'cron-status.json'))?.json()}catch{d=null}
+  return reply({ok:true,cron:d||null},200);
+}
 export async function memecoinPublicRoute(request,env,now=Date.now()){
   if(request.method!=='GET')return reply({ok:false,error:'method_not_allowed'},405);
   let d=null;try{d=await (await env.MARKET_DATA?.get(LATEST))?.json()}catch{d=null}
@@ -211,16 +216,17 @@ export function dropBots(rows){
   return rows.filter(r=>size.get(Math.round(r.usd))<4&&wal.get(r.wallet)<8&&!farm.has(r));
 }
 export async function collectMemecoin(now=Date.now(),{fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms)),gap=2600}={}){
-  const sources={geckoterminal:'ok',solana_rpc:'ok'};let last=0;
+  const sources={geckoterminal:'ok',solana_rpc:'ok'},codes=[];let last=0;
   const gt=async path=>{
     for(let a=0;a<3;a++){
       const wait=last+gap-Date.now();if(wait>0)await sleep(wait);last=Date.now();
       try{
         const res=await fetcher(GT+path,{headers:UA,signal:AbortSignal.timeout(15000)});
+        if(codes.length<16)codes.push(res.status);
         if(res.status===429&&a<2){await sleep(9000*(a+1));continue;}
         if(!res.ok)break;
         return await res.json();
-      }catch{break}
+      }catch(e){if(codes.length<16)codes.push(String(e?.name||'err').slice(0,20));break}
     }
     sources.geckoterminal='partial';return null;
   };
@@ -256,20 +262,22 @@ export async function collectMemecoin(now=Date.now(),{fetcher=fetch,sleep=ms=>ne
   const keep=r=>({pool:r.pool,mint:r.mint,symbol:r.symbol,name:r.name,quote:r.quote,price_usd:r.price_usd,fdv_usd:r.fdv_usd,reserve_usd:r.reserve_usd,
     vol_h1:r.vol_h1,vol_h24:r.vol_h24,chg_h1:r.chg_h1,chg_h24:r.chg_h24,buys_h24:r.buys_h24,sells_h24:r.sells_h24,buyers_h24:r.buyers_h24,sellers_h24:r.sellers_h24,created_ms:r.created_ms});
   return {schema:'lumex_memecoin_radar_oidc_v1',run_id:String(now).slice(0,16),checked_ms:now,
-    graduated:graduated.map(keep),bonding:bonding.map(r=>({...keep(r),progress:Math.round(r.progress*100)/100,complete:false})),trades,sources};
+    graduated:graduated.map(keep),bonding:bonding.map(r=>({...keep(r),progress:Math.round(r.progress*100)/100,complete:false})),trades,sources,
+    _diag:{gt_codes:codes,swap_rows:swap.length,curve_rows:curve.length}};
 }
 /** Cron entry: every 10 minutes unless a snapshot newer than 8 minutes is already stored. Status kept for ops. */
 export async function memecoinCron(env,now=Date.now(),opts={}){
   if(!env.MARKET_DATA)return {ok:false,reason:'r2_missing'};
   let prev=null;try{prev=await (await env.MARKET_DATA.get(LATEST))?.json()}catch{prev=null}
   if(prev?.checked_ms&&now-prev.checked_ms<8*60000)return {ok:true,skipped:'fresh_snapshot'};
-  let body,status;
+  let body,status;const t0=Date.now();
   try{
     body=await collectMemecoin(now,opts);
     if(!body.graduated.length&&!body.bonding.length)throw Error('memecoin_no_pools');
     status=await storeClean(env.MARKET_DATA,parseMemecoinSidecar(body,Date.now()),Date.now());
   }catch(e){status={ok:false,error:String(e?.message||e).slice(0,60)}}
-  const diag={schema:'lumex_memecoin_cron_v1',at_ms:now,ok:!!status?.ok,error:status?.error||null,received:status?.received??null,sources:body?.sources||null};
+  const diag={schema:'lumex_memecoin_cron_v1',at_ms:now,ok:!!status?.ok,error:status?.error||null,received:status?.received??null,sources:body?.sources||null,
+    took_ms:Date.now()-t0,gt_codes:body?._diag?.gt_codes||null,swap_rows:body?._diag?.swap_rows??null,curve_rows:body?._diag?.curve_rows??null};
   try{await env.MARKET_DATA.put(PREFIX+'cron-status.json',JSON.stringify(diag),{httpMetadata:{contentType:'application/json'}})}catch{}
   return diag;
 }
