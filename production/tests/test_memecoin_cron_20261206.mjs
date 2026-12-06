@@ -45,4 +45,16 @@ assert.equal((await memecoinCron(env,Date.now()+60000,{fetcher})).skipped,'fresh
 const m2=new Map();const b2={get:async k=>m2.has(k)?{json:async()=>JSON.parse(m2.get(k))}:null,put:async(k,v)=>{m2.set(k,String(v))}};
 const d2=await memecoinCron({MARKET_DATA:b2},Date.now(),{fetcher:async()=>new Response('',{status:503}),sleep:async()=>{},gap:0});
 assert.equal(d2.ok,false);assert.equal(d2.error,'memecoin_no_pools');assert.equal(m2.has('market-hub/memecoin-radar/v1/latest.json'),false);
+// dispatch first when the repository token is configured; token never stored
+const m3=new Map();const b3={get:async k=>m3.has(k)?{json:async()=>JSON.parse(m3.get(k))}:null,put:async(k,v)=>{m3.set(k,String(v))}};
+let seen=null;const disp=async(u,o)=>{seen={u,auth:o.headers.authorization,body:o.body};return new Response(null,{status:204});};
+const tok='ghs_'+'x'.repeat(40);
+const d3=await memecoinCron({MARKET_DATA:b3,LUMEX_GITHUB_DISPATCH_FALLBACK:'true',LUMEX_GITHUB_DISPATCH_TOKEN:tok},Date.now(),{fetcher:disp});
+assert.equal(d3.mode,'github_dispatch');assert.equal(d3.ok,true);
+assert.equal(seen.u,'https://api.github.com/repos/lghee/lumex-ai-research/actions/workflows/lumex-memecoin-radar-sidecar.yml/dispatches');
+assert.equal(JSON.parse(seen.body).ref,'main');assert.ok(![...m3.values()].some(v=>v.includes(tok)));
+// dispatch refused → Worker collects itself
+const d4=await memecoinCron({MARKET_DATA:b3,LUMEX_GITHUB_DISPATCH_FALLBACK:'true',LUMEX_GITHUB_DISPATCH_TOKEN:tok},Date.now(),
+  {fetcher:async(u,o)=>u.startsWith('https://api.github.com')?new Response(null,{status:403}):fetcher(u,o),sleep:async()=>{},gap:0});
+assert.equal(d4.mode,'worker_direct');assert.equal(d4.ok,true,JSON.stringify(d4));
 console.log('memecoin Worker cron: parsers, curve bytes, bot farms, 429 partial, fixed hosts only, store/skip, outage PASS');
