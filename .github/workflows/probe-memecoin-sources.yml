@@ -1,0 +1,12 @@
+name: probe memecoin sources (temporary)
+on:
+  push:
+    branches: [probe/memecoin-sources-20261206]
+permissions: {contents: read}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 production/scripts/memecoin-source-probe.py
