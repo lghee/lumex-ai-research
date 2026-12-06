@@ -265,18 +265,34 @@ export async function collectMemecoin(now=Date.now(),{fetcher=fetch,sleep=ms=>ne
     graduated:graduated.map(keep),bonding:bonding.map(r=>({...keep(r),progress:Math.round(r.progress*100)/100,complete:false})),trades,sources,
     _diag:{gt_codes:codes,swap_rows:swap.length,curve_rows:curve.length}};
 }
-/** Cron entry: every 10 minutes unless a snapshot newer than 8 minutes is already stored. Status kept for ops. */
+/** Cron entry: every 10 minutes unless a snapshot newer than 8 minutes is already stored.
+ * First choice: dispatch the GitHub sidecar (its runner IP is not shared, so GeckoTerminal answers; Cloudflare's shared
+ * egress got 429 on 7 of 10 calls). Uses the existing repository-scoped Actions token; nothing about it is stored or logged.
+ * Only when dispatch is not configured or fails does the Worker collect itself. Status kept for ops. */
 export async function memecoinCron(env,now=Date.now(),opts={}){
   if(!env.MARKET_DATA)return {ok:false,reason:'r2_missing'};
   let prev=null;try{prev=await (await env.MARKET_DATA.get(LATEST))?.json()}catch{prev=null}
   if(prev?.checked_ms&&now-prev.checked_ms<8*60000)return {ok:true,skipped:'fresh_snapshot'};
+  const token=env.LUMEX_GITHUB_DISPATCH_TOKEN,fetcher=opts.fetcher||fetch;
+  if(env.LUMEX_GITHUB_DISPATCH_FALLBACK==='true'&&typeof token==='string'&&token.length>=30&&opts.direct!==true){
+    let code=null;
+    try{
+      const res=await fetcher('https://api.github.com/repos/lghee/lumex-ai-research/actions/workflows/lumex-memecoin-radar-sidecar.yml/dispatches',{
+        method:'POST',headers:{authorization:'Bearer '+token,accept:'application/vnd.github+json','content-type':'application/json','user-agent':'LUMEX-Public-Collector/1.0'},
+        body:JSON.stringify({ref:'main'}),signal:AbortSignal.timeout(10000)});
+      code=res.status;
+    }catch{code='transport_error'}
+    const diag={schema:'lumex_memecoin_cron_v1',at_ms:now,ok:code===204,mode:'github_dispatch',dispatch_status:code,snapshot_age_min:prev?.checked_ms?Math.round((now-prev.checked_ms)/60000):null};
+    try{await env.MARKET_DATA.put(PREFIX+'cron-status.json',JSON.stringify(diag),{httpMetadata:{contentType:'application/json'}})}catch{}
+    if(code===204)return diag;
+  }
   let body,status;const t0=Date.now();
   try{
     body=await collectMemecoin(now,opts);
     if(!body.graduated.length&&!body.bonding.length)throw Error('memecoin_no_pools');
     status=await storeClean(env.MARKET_DATA,parseMemecoinSidecar(body,Date.now()),Date.now());
   }catch(e){status={ok:false,error:String(e?.message||e).slice(0,60)}}
-  const diag={schema:'lumex_memecoin_cron_v1',at_ms:now,ok:!!status?.ok,error:status?.error||null,received:status?.received??null,sources:body?.sources||null,
+  const diag={schema:'lumex_memecoin_cron_v1',at_ms:now,mode:'worker_direct',ok:!!status?.ok,error:status?.error||null,received:status?.received??null,sources:body?.sources||null,
     took_ms:Date.now()-t0,gt_codes:body?._diag?.gt_codes||null,swap_rows:body?._diag?.swap_rows??null,curve_rows:body?._diag?.curve_rows??null};
   try{await env.MARKET_DATA.put(PREFIX+'cron-status.json',JSON.stringify(diag),{httpMetadata:{contentType:'application/json'}})}catch{}
   return diag;
