@@ -1,0 +1,29 @@
+name: LUMEX memecoin whale radar (GitHub OIDC, read-only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/lumex-memecoin-radar-sidecar.yml'
+      - 'production/scripts/memecoin-radar-sidecar.py'
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: lumex-memecoin-radar
+  cancel-in-progress: false
+jobs:
+  collect-memecoin-radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check parsers and bot filters (offline)
+        run: python3 -m unittest production/tests/test_memecoin_radar_sidecar.py -v
+      - name: Read GeckoTerminal and Solana RPC, send with signed OIDC (no keys, no orders)
+        run: python3 production/scripts/memecoin-radar-sidecar.py
