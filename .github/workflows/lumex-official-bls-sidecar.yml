@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/lumex-official-bls-sidecar.yml'
       - 'production/scripts/bls-official-sidecar.py'
+      - 'production/scripts/bls-http-probe.py'
   schedule:
     - cron: '23 */2 * * *'
   workflow_dispatch:
@@ -24,5 +25,7 @@ jobs:
           python-version: '3.12'
       - name: Check official Atom parser (no made-up headlines)
         run: python3 -m unittest discover -s production/tests -p 'test_bls_atom_sidecar.py' -v
+      - name: Probe BLS endpoints (status codes only)
+        run: python3 production/scripts/bls-http-probe.py
       - name: Fetch official BLS CPI and employment Atom and send with signed OIDC
         run: python3 production/scripts/bls-official-sidecar.py
