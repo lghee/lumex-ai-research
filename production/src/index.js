@@ -5028,6 +5028,10 @@ export default{
       if(utc.getUTCHours()>0||(utc.getUTCHours()===0&&utc.getUTCMinutes()>=15))
         ctx.waitUntil(marketOpsDaily(env,utc.getTime()).catch(e=>console.error('market_ops_daily_failed',String(e?.message||e).slice(0,120))));
     }
+    // Phase 178: 밈코인 레이더 — Worker's own 10-minute collection (GitHub schedule is best effort). Read-only, no keys.
+    if(controller.cron==='*/5 * * * *'&&env.AUTO_MEMECOIN_RADAR!=='false'&&new Date(controller.scheduledTime||Date.now()).getUTCMinutes()%10===5)
+      ctx.waitUntil(import('./memecoin-radar.mjs').then(m=>m.memecoinCron(env,Date.now()))
+        .catch(e=>console.warn('memecoin_cron_failed',String(e?.message||e).slice(0,60))));
     if(controller.cron==='*/5 * * * *'&&env.LUMEX_GITHUB_DISPATCH_FALLBACK==='true')
       ctx.waitUntil(dispatchGithubBinanceIfStale(env).catch(()=>
         console.warn('binance_dispatch_fallback_not_ready')));

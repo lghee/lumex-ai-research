@@ -132,10 +132,14 @@ export async function ingestMemecoinOidc(request,env,verifyOidc,now=Date.now()){
   let body;try{body=JSON.parse(text)}catch{return reply({ok:false,error:'bad_json'},400)}
   if(String(body?.run_id)!==claim.run_id)return reply({ok:false,error:'oidc_run_mismatch'},401);
   let clean;try{clean=parseMemecoinSidecar(body,now)}catch(e){return reply({ok:false,error:String(e?.message||'memecoin_payload_invalid').slice(0,55)},400)}
-  const bucket=env.MARKET_DATA;
+  const r=await storeClean(env.MARKET_DATA,clean,now);
+  return r.ok?reply(r):reply(r,503);
+}
+/** Shared by the OIDC sidecar and the Worker's own cron. Older snapshots never overwrite newer ones. */
+export async function storeClean(bucket,clean,now=Date.now()){
   let prev=null,old=[];
   try{prev=await (await bucket.get(LATEST))?.json()}catch{prev=null}
-  if(prev&&prev.checked_ms>clean.checked_ms)return reply({ok:true,ignored:'older_replay',received:0});
+  if(prev&&prev.checked_ms>clean.checked_ms)return {ok:true,ignored:'older_replay',received:0};
   try{old=(await (await bucket.get(TRADES))?.json())?.trades||[]}catch{old=[]}
   const trades=mergeTrades(old,clean.trades,now);
   const state={checked_ms:clean.checked_ms,run_id:clean.run_id,graduated:clean.graduated,bonding:clean.bonding,sources:clean.sources,trades};
@@ -144,8 +148,8 @@ export async function ingestMemecoinOidc(request,env,verifyOidc,now=Date.now()){
     await bucket.put(LATEST,JSON.stringify(publicView(state,now)),{httpMetadata:{contentType:'application/json'}});
     const back=await (await bucket.get(LATEST))?.json();
     if(back?.checked_ms!==clean.checked_ms)throw Error('readback');
-  }catch{return reply({ok:false,error:'r2_write_or_readback_unavailable'},503)}
-  return reply({ok:true,received:clean.trades.length,kept_24h:trades.length,graduated:clean.graduated.length,bonding:clean.bonding.length,orders_enabled:false});
+  }catch{return {ok:false,error:'r2_write_or_readback_unavailable'}}
+  return {ok:true,received:clean.trades.length,kept_24h:trades.length,graduated:clean.graduated.length,bonding:clean.bonding.length,orders_enabled:false};
 }
 export async function memecoinPublicRoute(request,env,now=Date.now()){
   if(request.method!=='GET')return reply({ok:false,error:'method_not_allowed'},405);
@@ -153,4 +157,119 @@ export async function memecoinPublicRoute(request,env,now=Date.now()){
   if(!d||d.schema!=='lumex_memecoin_radar_v1')return reply({ok:false,error:'memecoin_radar_warming_up'},503);
   d.stale=now-d.checked_ms>40*60000;
   return reply(d,200,'public, max-age=30');
+}
+
+/* ───────── Worker-native collector (GitHub's schedule is best effort: in this repo a 2-hourly job ran twice a day) ─────────
+ * Same sources and filters as scripts/memecoin-radar-sidecar.py. Runs from the 5-minute cron every 10 minutes and skips when a
+ * fresh snapshot (sidecar or earlier cron) is already stored. Every result still goes through parseMemecoinSidecar. */
+const GT='https://api.geckoterminal.com/api/v2/networks/solana';
+const RPC='https://api.mainnet-beta.solana.com';
+const PUMP_PROGRAM='6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P';
+const INITIAL_REAL_TOKEN=793100000000000n;
+const QUOTES={So11111111111111111111111111111111111111112:'SOL',EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v:'USDC'};
+const UA={'user-agent':'LUMEX public-data-research/1.0 (+https://github.com/lghee/lumex-ai-research)',accept:'application/json'};
+const fnum=v=>{const n=Number(v);return v!==null&&v!==''&&Number.isFinite(n)?n:null;};
+const isoMs=v=>{const t=Date.parse(String(v||''));return Number.isFinite(t)?t:null;};
+
+export function poolRows(body,dexes){
+  if(!body||!Array.isArray(body.data))return [];
+  const tokens=new Map((body.included||[]).filter(t=>t?.type==='token').map(t=>[t.id,t.attributes||{}]));
+  const out=[];
+  for(const d of body.data){
+    const rel=d?.relationships||{},dex=rel.dex?.data?.id;if(!dexes.includes(dex))continue;
+    const a=d.attributes||{},baseId=rel.base_token?.data?.id||'',quoteId=rel.quote_token?.data?.id||'';
+    const mint=baseId.replace(/^solana_/,''),tok=tokens.get(baseId)||{},tx=a.transactions?.h24||{},vol=a.volume_usd||{},chg=a.price_change_percentage||{};
+    const r={pool:a.address,mint,dex,symbol:tok.symbol||String(a.name||'').split(' / ')[0],name:tok.name||'',quote:QUOTES[quoteId.replace(/^solana_/,'')]||'기타',
+      price_usd:fnum(a.base_token_price_usd),fdv_usd:fnum(a.fdv_usd),reserve_usd:fnum(a.reserve_in_usd),vol_h1:fnum(vol.h1),vol_h6:fnum(vol.h6),vol_h24:fnum(vol.h24),
+      chg_h1:fnum(chg.h1),chg_h24:fnum(chg.h24),buys_h24:tx.buys??null,sells_h24:tx.sells??null,buyers_h24:tx.buyers??null,sellers_h24:tx.sellers??null,created_ms:isoMs(a.pool_created_at)};
+    if(B58.test(String(r.pool))&&B58.test(mint)&&r.vol_h24!==null&&r.price_usd!==null)out.push(r);
+  }
+  return out;
+}
+export function looksAlive(r,bonding){
+  if((r.vol_h6||0)<300)return false;
+  const sellers=r.sellers_h24||0,buyers=r.buyers_h24||0;
+  if(sellers<10||buyers>15*sellers)return false;
+  return bonding||(r.reserve_usd||0)>=20000;
+}
+/** Graduation progress from the bonding-curve account bytes (owner must be the Pump program). */
+export function curveProgress(account){
+  if(!account||account.owner!==PUMP_PROGRAM||!Array.isArray(account.data))return null;
+  let raw;try{raw=Uint8Array.from(atob(account.data[0]),c=>c.charCodeAt(0))}catch{return null}
+  if(raw.length<49)return null;
+  const realToken=new DataView(raw.buffer).getBigUint64(24,true);
+  const pct=100-Number(realToken*1000000n/INITIAL_REAL_TOKEN)/10000;
+  return {progress:Math.max(0,Math.min(100,pct)),complete:raw[48]!==0};
+}
+export function dropBots(rows){
+  const size=new Map(),wal=new Map(),farm=new Set();
+  for(const r of rows){const k=Math.round(r.usd);size.set(k,(size.get(k)||0)+1);wal.set(r.wallet,(wal.get(r.wallet)||0)+1);}
+  for(const side of ['buy','sell']){
+    const g=rows.filter(r=>r.side===side).sort((a,b)=>a.usd-b.usd);
+    for(let i=0,j=0;i<g.length;i++){while(g[i].usd>g[j].usd*1.006)j++;const w=g.slice(j,i+1);if(w.length>=4&&new Set(w.map(r=>r.wallet)).size>=3)w.forEach(r=>farm.add(r));}
+  }
+  return rows.filter(r=>size.get(Math.round(r.usd))<4&&wal.get(r.wallet)<8&&!farm.has(r));
+}
+export async function collectMemecoin(now=Date.now(),{fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms)),gap=2600}={}){
+  const sources={geckoterminal:'ok',solana_rpc:'ok'};let last=0;
+  const gt=async path=>{
+    for(let a=0;a<3;a++){
+      const wait=last+gap-Date.now();if(wait>0)await sleep(wait);last=Date.now();
+      try{
+        const res=await fetcher(GT+path,{headers:UA,signal:AbortSignal.timeout(15000)});
+        if(res.status===429&&a<2){await sleep(9000*(a+1));continue;}
+        if(!res.ok)break;
+        return await res.json();
+      }catch{break}
+    }
+    sources.geckoterminal='partial';return null;
+  };
+  const trending=await gt('/trending_pools?duration=1h&page=1&include=base_token');
+  const uniq=rows=>{const seen=new Set();return rows.filter(r=>!seen.has(r.pool)&&seen.add(r.pool));};
+  const swap=uniq([...poolRows(await gt('/dexes/pumpswap/pools?sort=h24_volume_usd_desc&page=1&include=base_token'),['pumpswap']),...poolRows(trending,['pumpswap'])]);
+  let curve=uniq([...poolRows(await gt('/dexes/pump-fun/pools?sort=h24_volume_usd_desc&page=1&include=base_token'),['pump-fun']),
+    ...poolRows(await gt('/dexes/pump-fun/pools?sort=h24_volume_usd_desc&page=2&include=base_token'),['pump-fun']),...poolRows(trending,['pump-fun'])]);
+  const graduated=swap.filter(r=>looksAlive(r,false)).sort((a,b)=>(b.vol_h24||0)-(a.vol_h24||0)).slice(0,20);
+  curve=curve.filter(r=>looksAlive(r,true)).slice(0,60);
+  if(curve.length){
+    try{
+      const res=await fetcher(RPC,{method:'POST',headers:{...UA,'content-type':'application/json'},signal:AbortSignal.timeout(15000),
+        body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getMultipleAccounts',params:[curve.map(r=>r.pool),{encoding:'base64'}]})});
+      const values=(await res.json())?.result?.value||[];
+      curve.forEach((r,i)=>Object.assign(r,curveProgress(values[i])||{progress:null,complete:null}));
+    }catch{sources.solana_rpc='partial';curve.forEach(r=>Object.assign(r,{progress:null,complete:null}));}
+  }
+  const bonding=curve.filter(r=>r.complete===false&&r.progress!==null).sort((a,b)=>b.progress-a.progress).slice(0,20);
+  const busiest=[...graduated.slice(0,12),...bonding.slice(0,10)].sort((a,b)=>((b.vol_h1||0)*6+(b.vol_h6||0))-((a.vol_h1||0)*6+(a.vol_h6||0))).slice(0,8);
+  let trades=[];
+  for(const p of busiest){
+    const body=await gt('/pools/'+p.pool+'/trades?trade_volume_in_usd_greater_than=1000');
+    const rows=[];
+    for(const t of body?.data||[]){
+      const a=t?.attributes||{},usd=fnum(a.volume_in_usd),ts=isoMs(a.block_timestamp);
+      if(a.is_anomalous||usd===null||usd<1000||ts===null||now-ts>DAY||!['buy','sell'].includes(a.kind)||!B58.test(String(a.tx_from_address))||!SIG.test(String(a.tx_hash)))continue;
+      rows.push({tx:a.tx_hash,wallet:a.tx_from_address,pool:p.pool,mint:p.mint,symbol:p.symbol,dex:p.dex,side:a.kind,usd:Math.round(usd*100)/100,ts_ms:ts});
+    }
+    trades.push(...dropBots(rows));
+  }
+  const seen=new Set();trades=trades.filter(t=>{const k=t.tx+t.wallet+t.side;return !seen.has(k)&&seen.add(k);}).sort((a,b)=>b.ts_ms-a.ts_ms).slice(0,220);
+  const keep=r=>({pool:r.pool,mint:r.mint,symbol:r.symbol,name:r.name,quote:r.quote,price_usd:r.price_usd,fdv_usd:r.fdv_usd,reserve_usd:r.reserve_usd,
+    vol_h1:r.vol_h1,vol_h24:r.vol_h24,chg_h1:r.chg_h1,chg_h24:r.chg_h24,buys_h24:r.buys_h24,sells_h24:r.sells_h24,buyers_h24:r.buyers_h24,sellers_h24:r.sellers_h24,created_ms:r.created_ms});
+  return {schema:'lumex_memecoin_radar_oidc_v1',run_id:String(now).slice(0,16),checked_ms:now,
+    graduated:graduated.map(keep),bonding:bonding.map(r=>({...keep(r),progress:Math.round(r.progress*100)/100,complete:false})),trades,sources};
+}
+/** Cron entry: every 10 minutes unless a snapshot newer than 8 minutes is already stored. Status kept for ops. */
+export async function memecoinCron(env,now=Date.now(),opts={}){
+  if(!env.MARKET_DATA)return {ok:false,reason:'r2_missing'};
+  let prev=null;try{prev=await (await env.MARKET_DATA.get(LATEST))?.json()}catch{prev=null}
+  if(prev?.checked_ms&&now-prev.checked_ms<8*60000)return {ok:true,skipped:'fresh_snapshot'};
+  let body,status;
+  try{
+    body=await collectMemecoin(now,opts);
+    if(!body.graduated.length&&!body.bonding.length)throw Error('memecoin_no_pools');
+    status=await storeClean(env.MARKET_DATA,parseMemecoinSidecar(body,Date.now()),Date.now());
+  }catch(e){status={ok:false,error:String(e?.message||e).slice(0,60)}}
+  const diag={schema:'lumex_memecoin_cron_v1',at_ms:now,ok:!!status?.ok,error:status?.error||null,received:status?.received??null,sources:body?.sources||null};
+  try{await env.MARKET_DATA.put(PREFIX+'cron-status.json',JSON.stringify(diag),{httpMetadata:{contentType:'application/json'}})}catch{}
+  return diag;
 }
