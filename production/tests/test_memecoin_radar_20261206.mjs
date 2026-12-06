@@ -41,4 +41,20 @@ r=await (await ingestMemecoinOidc(req(body({checked_ms:NOW-60000})),env,ok,NOW))
 const pub=await (await memecoinPublicRoute(new Request('https://w/x'),env,NOW+60000)).json();
 assert.equal(pub.schema,'lumex_memecoin_radar_v1');assert.equal(pub.trades.length,1);assert.equal(pub.bonding[0].symbol,'BEAR');
 assert.equal((await ingestMemecoinOidc(new Request('https://w/x',{method:'POST',headers:{authorization:'Bearer t'},body:'x'.repeat(160001)}),env,ok,NOW)).status,413);
+// bot clusters: 4 wallets buying ~US$7,06x in one pool are removed; a lone big buy stays
+const {clusterIds}=await import('../src/memecoin-radar.mjs');
+const farm=['A','B','C','D'].map((x,i)=>({...t1[0],id:'f'+i,wallet:W1.slice(0,-1)+x,usd:7060+i*3}));
+const lone={...t1[0],id:'lone',usd:9000};
+assert.deepEqual([...clusterIds([...farm,lone])].sort(),['f0','f1','f2','f3']);
+assert.equal(clusterIds([farm[0],farm[1],farm[2],lone]).size,0); // 3 is not a cluster
+assert.equal(clusterIds(farm.map(t=>({...t,wallet:W1}))).size,0); // one wallet repeating is handled by the sidecar
+const pv=publicView({checked_ms:NOW,graduated:[],bonding:[],trades:[...farm,lone],sources:{}},NOW);
+assert.equal(pv.trades.length,1);assert.equal(pv.scripted_removed_24h,4);assert.equal(pv.wallets.length,1);
+// farms that split one total into different-size trades
+const {farmWallets}=await import('../src/memecoin-radar.mjs');
+const split=[['A',[3000,6381]],['B',[5000,4381]],['C',[2381,7000]]].flatMap(([x,us],k)=>us.map((u,i)=>({...t1[0],id:'s'+k+i,wallet:W1.slice(0,-1)+x,usd:u})));
+assert.equal(farmWallets([...split,lone]).size,3);
+assert.equal(farmWallets([...split.slice(0,4),lone]).size,0);
+const pv2=publicView({checked_ms:NOW,graduated:[],bonding:[],trades:[...split,lone],sources:{}},NOW);
+assert.equal(pv2.wallets.length,1);assert.equal(pv2.scripted_removed_24h,6);
 console.log('memecoin radar: sanitising, 24h roll, wallet board, OIDC/run match, replay, R2 public view PASS');

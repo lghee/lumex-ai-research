@@ -64,6 +64,40 @@ export function mergeTrades(old,fresh,now){
   for(const t of [...(Array.isArray(old)?old:[]),...fresh])if(t&&typeof t.id==='string'&&now-t.ts_ms<=DAY&&t.ts_ms<=now+120000)map.set(t.id,t);
   return [...map.values()].sort((a,b)=>b.ts_ms-a.ts_ms).slice(0,900);
 }
+/** Scripted volume: in one pool and side, 4+ trades from 3+ wallets within 0.6% of the same size.
+ * Real buyers rarely line up like that; bot farms do (e.g. a dozen wallets each buying ~US$7,06x). */
+export function clusterIds(trades){
+  const out=new Set(),groups=new Map();
+  for(const t of trades){const k=t.pool+'|'+t.side;(groups.get(k)||groups.set(k,[]).get(k)).push(t);}
+  for(const g of groups.values()){
+    g.sort((a,b)=>a.usd-b.usd);
+    for(let i=0,j=0;i<g.length;i++){
+      while(g[i].usd>g[j].usd*1.006)j++;
+      const win=g.slice(j,i+1);
+      if(win.length>=4&&new Set(win.map(t=>t.wallet)).size>=3)for(const t of win)out.add(t.id);
+    }
+  }
+  return out;
+}
+/** Farms also split one size into several trades: 3+ wallets on the same token whose 24h buy (or sell) totals
+ * sit within 0.6% of each other are one operator, not separate whales. */
+export function farmWallets(trades){
+  const tot=new Map();
+  for(const t of trades){const k=t.wallet+'|'+t.mint;const r=tot.get(k)||{wallet:t.wallet,mint:t.mint,buy:0,sell:0};r[t.side]+=t.usd;tot.set(k,r);}
+  const out=new Set();
+  for(const side of ['buy','sell']){
+    const by=new Map();
+    for(const r of tot.values())if(r[side]>=1000)(by.get(r.mint)||by.set(r.mint,[]).get(r.mint)).push(r);
+    for(const g of by.values()){
+      g.sort((a,b)=>a[side]-b[side]);
+      for(let i=0,j=0;i<g.length;i++){
+        while(g[i][side]>g[j][side]*1.006)j++;
+        if(i-j+1>=3)for(const r of g.slice(j,i+1))out.add(r.wallet);
+      }
+    }
+  }
+  return out;
+}
 /** Wallets LUMEX saw making US$1,000+ trades in the last 24h. Only what was observed, never a full portfolio. */
 export function walletBoard(trades){
   const w=new Map();
@@ -76,13 +110,15 @@ export function walletBoard(trades){
   return [...w.values()].sort((a,b)=>(b.buy_usd+b.sell_usd)-(a.buy_usd+a.sell_usd)).slice(0,20);
 }
 export function publicView(state,now=Date.now()){
-  const trades=state.trades.filter(t=>now-t.ts_ms<=DAY);
+  const recent=state.trades.filter(t=>now-t.ts_ms<=DAY),bots=clusterIds(recent);
+  const kept=recent.filter(t=>!bots.has(t.id)),farms=farmWallets(kept);
+  const trades=kept.filter(t=>!farms.has(t.wallet));
   const buy=trades.filter(t=>t.side==='buy').reduce((s,t)=>s+t.usd,0),sell=trades.filter(t=>t.side==='sell').reduce((s,t)=>s+t.usd,0);
   return {ok:true,schema:'lumex_memecoin_radar_v1',source:'GeckoTerminal on-chain API · Solana RPC',
     checked_ms:state.checked_ms,stale:now-state.checked_ms>40*60000,
     graduated:state.graduated,bonding:state.bonding,trades:trades.slice(0,150),wallets:walletBoard(trades),
     stats:{trades_24h:trades.length,buy_usd_24h:buy,sell_usd_24h:sell,wallets_24h:new Set(trades.map(t=>t.wallet)).size},
-    min_trade_usd:1000,sources:state.sources,orders_enabled:false,keys_accepted:false};
+    min_trade_usd:1000,scripted_removed_24h:recent.length-trades.length,sources:state.sources,orders_enabled:false,keys_accepted:false};
 }
 export async function ingestMemecoinOidc(request,env,verifyOidc,now=Date.now()){
   if(request.method!=='POST')return reply({ok:false,error:'method_not_allowed'},405);
