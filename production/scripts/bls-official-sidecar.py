@@ -22,6 +22,16 @@ SOURCES = {
     "bls_jobs": ("https://www.bls.gov/feed/empsit.rss", re.compile(r"^/news\.release/archives/empsit_\d{8}\.htm$")),
 }
 ATOM = "{http://www.w3.org/2005/Atom}"
+# www.bls.gov answers 403 (Akamai) to GitHub runners since 2026-11-28; api.bls.gov still answers.
+API_URL = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
+API_SERIES = {
+    "bls_cpi": {"nsa": "CUUR0000SA0", "sa": "CUSR0000SA0"},
+    "bls_jobs": {"payroll": "CES0000000001", "unemployment": "LNS14000000"},
+}
+API_PAGE = {"bls_cpi": "https://data.bls.gov/timeseries/CUUR0000SA0",
+            "bls_jobs": "https://data.bls.gov/timeseries/CES0000000001"}
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
 
 
 def clean_title(value: str) -> str:
@@ -66,6 +76,89 @@ def atom_items(payload: bytes, source_id: str, now_ms: int) -> list[dict[str, An
     return items[:12]
 
 
+def _monthly(series: dict) -> dict[tuple[int, int], tuple[float, bool]]:
+    """(year, month) -> (value, preliminary). Skips annual averages and missing values ('-')."""
+    out = {}
+    for row in series.get("data") or []:
+        period = str(row.get("period", ""))
+        if not re.fullmatch(r"M(0[1-9]|1[0-2])", period):
+            continue
+        try:
+            year = int(row.get("year"))
+            value = float(str(row.get("value", "")).replace(",", ""))
+        except (TypeError, ValueError):
+            continue
+        prelim = any(isinstance(f, dict) and f.get("code") == "P" for f in row.get("footnotes") or [])
+        out[(year, int(period[1:]))] = (value, prelim)
+    return out
+
+
+def _prev(ym: tuple[int, int], months: int = 1) -> tuple[int, int]:
+    n = ym[0] * 12 + ym[1] - 1 - months
+    return (n // 12, n % 12 + 1)
+
+
+def _pct(a: float, b: float) -> str:
+    v = round((a / b - 1) * 100, 1)
+    return ("+" if v > 0 else "") + f"{v:.1f}%"
+
+
+def api_items(payload: bytes, now_ms: int) -> dict[str, dict[str, Any]]:
+    """Official BLS API values -> one factual summary line per release. Numbers are BLS's own;
+    percent changes are computed the way BLS does (index to index). No release time is invented:
+    published_ms is the check time and the Worker keeps the first time a period was seen."""
+    if not isinstance(payload, bytes) or len(payload) > 500000:
+        raise ValueError("api_bytes_invalid")
+    body = json.loads(payload)
+    if body.get("status") != "REQUEST_SUCCEEDED":
+        raise ValueError("api_request_not_succeeded")
+    series = {s.get("seriesID"): _monthly(s) for s in (body.get("Results") or {}).get("series") or []}
+    out = {}
+    nsa = series.get(API_SERIES["bls_cpi"]["nsa"]) or {}
+    if nsa:
+        ym = max(nsa)
+        parts = []
+        sa = series.get(API_SERIES["bls_cpi"]["sa"]) or {}
+        if ym in sa and _prev(ym) in sa:
+            parts.append(_pct(sa[ym][0], sa[_prev(ym)][0]) + " from prior month (seasonally adjusted)")
+        if _prev(ym, 12) in nsa:
+            parts.append(_pct(nsa[ym][0], nsa[_prev(ym, 12)][0]) + " over 12 months (not seasonally adjusted)")
+        if parts:
+            out["bls_cpi"] = dict(source_id="bls_cpi", kind="api", period=f"{ym[0]}-{ym[1]:02d}",
+                                  title=f"CPI-U all items, {MONTHS[ym[1]-1]} {ym[0]}: " + "; ".join(parts),
+                                  source_url=API_PAGE["bls_cpi"], published_ms=now_ms)
+    pay = series.get(API_SERIES["bls_jobs"]["payroll"]) or {}
+    if pay:
+        ym = max(pay)
+        parts = []
+        if _prev(ym) in pay:
+            change = round((pay[ym][0] - pay[_prev(ym)][0]) * 1000)
+            parts.append("nonfarm payroll employment " + ("+" if change > 0 else "") + f"{change:,}" +
+                         (" (preliminary)" if pay[ym][1] else ""))
+        unemp = series.get(API_SERIES["bls_jobs"]["unemployment"]) or {}
+        if ym in unemp:
+            parts.append(f"unemployment rate {unemp[ym][0]:.1f}%")
+        if parts:
+            out["bls_jobs"] = dict(source_id="bls_jobs", kind="api", period=f"{ym[0]}-{ym[1]:02d}",
+                                   title=f"Employment Situation, {MONTHS[ym[1]-1]} {ym[0]}: " + "; ".join(parts),
+                                   source_url=API_PAGE["bls_jobs"], published_ms=now_ms)
+    for item in out.values():
+        if not (9 <= len(item["title"]) <= 230):
+            raise ValueError("api_title_length_invalid")
+    return out
+
+
+def fetch_api(now_ms: int) -> dict[str, dict[str, Any]]:
+    year = dt.datetime.fromtimestamp(now_ms / 1000, dt.timezone.utc).year
+    ids = [v for group in API_SERIES.values() for v in group.values()]
+    raw = json.dumps({"seriesid": ids, "startyear": str(year - 2), "endyear": str(year)}).encode()
+    req = urllib.request.Request(API_URL, raw, method="POST", headers={
+        "Content-Type": "application/json", "Accept": "application/json",
+        "User-Agent": "LUMEX official-public-data-research/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as response:
+        return api_items(response.read(500001), now_ms)
+
+
 def request_bytes(url: str, timeout: int = 15, headers: dict | None = None) -> bytes:
     req = urllib.request.Request(url, headers=headers or {
         "Accept": "application/atom+xml,application/rss+xml",
@@ -90,6 +183,7 @@ def github_oidc() -> str:
 def collect(now_ms: int) -> dict:
     results = []
     feeds = []
+    missing = []
     for key, (url, _) in SOURCES.items():
         try:
             raw = request_bytes(url)
@@ -97,9 +191,24 @@ def collect(now_ms: int) -> dict:
             results.extend(items)
             feeds.append(dict(id=key, status="verified"))
         except Exception as exc:
-            feeds.append(dict(id=key, status="unavailable"))
+            missing.append(key)
+            reason = type(exc).__name__ + (("_" + str(exc.code)) if isinstance(exc, urllib.error.HTTPError) else "")
             print("BLS_OFFICIAL_SOURCE_UNAVAILABLE " + json.dumps(
-                {"source": key, "reason": type(exc).__name__}, ensure_ascii=False))
+                {"source": key, "reason": reason}, ensure_ascii=False))
+    if missing:
+        try:
+            api = fetch_api(now_ms)
+        except Exception as exc:
+            api = {}
+            print("BLS_OFFICIAL_API_UNAVAILABLE " + json.dumps({"reason": type(exc).__name__}))
+        for key in missing:
+            if key in api:
+                results.append(api[key])
+                feeds.append(dict(id=key, status="verified_api"))
+                print("BLS_OFFICIAL_API_USED " + json.dumps({"source": key, "period": api[key]["period"]}))
+            else:
+                feeds.append(dict(id=key, status="unavailable"))
+    feeds.sort(key=lambda f: list(SOURCES).index(f["id"]))
     if not results:
         raise RuntimeError("all_BLS_official_feeds_unavailable")
     return dict(schema="lumex_bls_official_atom_oidc_v1",run_id=os.environ["GITHUB_RUN_ID"],

@@ -7,9 +7,13 @@
 export const BLS_PREFIX='market-hub/official-news/bls-oidc/v1/';
 const HEADLINE_PREFIX='market-hub/official-news/v1/';
 const SOURCE={
-  bls_cpi:{label:'미국 노동통계국 · 물가',kind:'inflation',pattern:/^\/news\.release\/archives\/cpi_\d{8}\.htm$/},
-  bls_jobs:{label:'미국 노동통계국 · 고용',kind:'jobs',pattern:/^\/news\.release\/archives\/empsit_\d{8}\.htm$/}
+  bls_cpi:{label:'미국 노동통계국 · 물가',kind:'inflation',pattern:/^\/news\.release\/archives\/cpi_\d{8}\.htm$/,
+    api:'/timeseries/CUUR0000SA0'},
+  bls_jobs:{label:'미국 노동통계국 · 고용',kind:'jobs',pattern:/^\/news\.release\/archives\/empsit_\d{8}\.htm$/,
+    api:'/timeseries/CES0000000001'}
 };
+const API_SEEN=BLS_PREFIX+'api-seen.json';
+const API_NOTE='미 노동통계국 공식 API 수치로 만든 요약입니다. 시각은 발표 시각이 아니라 LUMEX가 처음 확인한 시각(2시간 간격)입니다. 이후 코인 가격 변동의 원인을 단정하지 않습니다.';
 const reply=(value,status=200)=>Response.json(value,{status,headers:{'cache-control':'no-store','x-content-type-options':'nosniff'}});
 export function parseVerifiedBlsSidecar(body,now=Date.now()){
   if(!body||typeof body!=='object'||Array.isArray(body)||
@@ -23,7 +27,7 @@ export function parseVerifiedBlsSidecar(body,now=Date.now()){
   const feedIds=new Set();
   for(const f of body.feeds){
     if(!f||!Object.hasOwn(SOURCE,f.id)||feedIds.has(f.id)||
-      !['verified','unavailable'].includes(f.status))throw Error('bls_feed_state_invalid');
+      !['verified','verified_api','unavailable'].includes(f.status))throw Error('bls_feed_state_invalid');
     feedIds.add(f.id);
   }
   if(feedIds.size!==2)throw Error('bls_feed_coverage_missing');
@@ -37,6 +41,23 @@ export function parseVerifiedBlsSidecar(body,now=Date.now()){
       throw Error('bls_item_schema_invalid');
     let u;try{u=new URL(row.source_url)}catch{throw Error('bls_url_invalid')}
     const rule=SOURCE[row.source_id];
+    if(row.kind==='api'){
+      if(u.protocol!=='https:'||u.hostname!=='data.bls.gov'||u.username||u.password||u.port||u.search||u.hash||
+         u.pathname!==rule.api||!/^\d{4}-(0[1-9]|1[0-2])$/.test(String(row.period||''))||
+         body.feeds.find(f=>f.id===row.source_id)?.status!=='verified_api')
+        throw Error('bls_official_api_unverified');
+      const id=row.source_id+':api:'+row.period;
+      if(urls.has(id))continue;
+      urls.add(id);
+      out.push({id,source_id:row.source_id,agency:rule.label,kind:rule.kind,title_original:row.title,
+        source_url:u.href,period:row.period,via:'bls_api',time_basis:'lumex_first_seen',
+        published_ms:row.published_ms,published_utc:new Date(row.published_ms).toISOString(),
+        official_source_verified:true,
+        description_ko:row.source_id==='bls_cpi'?'미국 물가 공식 수치입니다.':'미국 고용 공식 수치입니다.',
+        notes:API_NOTE});
+      continue;
+    }
+    if(body.feeds.find(f=>f.id===row.source_id)?.status!=='verified')throw Error('bls_feed_item_mismatch');
     if(u.protocol!=='https:'||u.hostname!=='www.bls.gov'||
        u.username||u.password||u.port||u.search||u.hash||!rule.pattern.test(u.pathname))
        throw Error('bls_official_url_unverified');
@@ -51,11 +72,12 @@ export function parseVerifiedBlsSidecar(body,now=Date.now()){
   }
   if(!out.length)throw Error('bls_no_verified_articles');
   const successful=new Set(out.map(x=>x.source_id));
-  for(const f of body.feeds)if(f.status==='verified'&&!successful.has(f.id))
+  for(const f of body.feeds)if(f.status!=='unavailable'&&!successful.has(f.id))
     throw Error('bls_verified_source_without_articles');
   return {schema:body.schema,checked_ms:body.checked_ms,run_id:body.run_id,
     source:'github_oidc_official_bls_atom',items:out,
-    feeds:body.feeds.map(f=>({id:f.id,agency:SOURCE[f.id].label,status:f.status==='verified'?'verified_via_github':'unavailable',
+    feeds:body.feeds.map(f=>({id:f.id,agency:SOURCE[f.id].label,via:f.status==='verified_api'?'bls_api':'atom',
+      status:f.status==='unavailable'?'unavailable':'verified_via_github',
       items:out.filter(x=>x.source_id===f.id).length,checked_ms:body.checked_ms}))};
 }
 export async function loadBlsSidecar(bucket,now=Date.now()){
@@ -65,6 +87,29 @@ export async function loadBlsSidecar(bucket,now=Date.now()){
   if(!data||data.schema!=='lumex_bls_official_atom_oidc_v1'||!Number.isSafeInteger(data.checked_ms)||
     now-data.checked_ms<0||now-data.checked_ms>36*3600000||!Array.isArray(data.items)||!Array.isArray(data.feeds))return null;
   return data;
+}
+/** API rows carry no release time. Keep the first time LUMEX saw each period; the very first
+ * period seen after switching to the API is only recorded (it may be weeks old), not published. */
+export function applyFirstSeen(clean,seen){
+  const next={...seen};let changed=false;
+  clean.items=clean.items.filter(item=>{
+    if(item.via!=='bls_api')return true;
+    const rec=next[item.source_id];
+    if(!rec||typeof rec.period!=='string'){
+      next[item.source_id]={period:item.period,first_seen_ms:clean.checked_ms,bootstrap:true};changed=true;return false;
+    }
+    if(item.period<rec.period)return false;
+    if(item.period===rec.period&&clean.checked_ms-rec.first_seen_ms>90*86400000)return false;
+    if(item.period>rec.period){
+      next[item.source_id]={period:item.period,first_seen_ms:clean.checked_ms,bootstrap:false};changed=true;
+    }else if(rec.bootstrap)return false;
+    else{item.published_ms=rec.first_seen_ms;item.published_utc=new Date(rec.first_seen_ms).toISOString();}
+    return true;
+  });
+  const emitted=new Set(clean.items.map(x=>x.source_id));
+  clean.feeds=clean.feeds.map(f=>f.via==='bls_api'&&!emitted.has(f.id)?{...f,status:'waiting_next_release',items:0}:
+    {...f,items:clean.items.filter(x=>x.source_id===f.id).length});
+  return changed?next:null;
 }
 export function mergeVerifiedBls(base,sidecar,now=Date.now()){
   if(!sidecar||!base||base.schema!=='lumex_public_official_news_v1'||
@@ -104,6 +149,11 @@ export async function ingestBlsOidc(request,env,verifyOidc,now=Date.now()){
   const existing=await loadBlsSidecar(bucket,now);
   if(existing&&existing.checked_ms>clean.checked_ms)
     return reply({ok:true,ignored:'older_replay',received:0});
+  let seen={};
+  try{seen=(await (await bucket.get(API_SEEN))?.json())||{}}catch{seen={}}
+  const seenNext=applyFirstSeen(clean,seen);
+  if(seenNext)try{await bucket.put(API_SEEN,JSON.stringify(seenNext),{httpMetadata:{contentType:'application/json'}})}
+    catch{return reply({ok:false,error:'r2_write_or_readback_unavailable'},503)}
   const day=new Date(now).toISOString().slice(0,10);
   try{
     await bucket.put(BLS_PREFIX+'runs/'+day+'/'+clean.run_id+'.json',JSON.stringify(clean),
