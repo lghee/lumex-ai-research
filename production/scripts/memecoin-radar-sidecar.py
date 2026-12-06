@@ -156,10 +156,21 @@ def trades_for(pool: dict, now_ms: int) -> list[dict]:
 
 
 def drop_bots(rows: list[dict]) -> list[dict]:
-    """Repeating identical sizes are scripted volume, not a whale: drop sizes seen 4+ times, and wallets with 8+ trades."""
+    """Scripted volume, not whales: sizes seen 4+ times, wallets with 8+ trades, and 4+ same-side trades from
+    3+ wallets within 0.6% of one size (bot farms). The Worker applies the same cluster rule to the 24h set."""
     sizes = Counter(round(r["usd"]) for r in rows)
     wallets = Counter(r["wallet"] for r in rows)
-    return [r for r in rows if sizes[round(r["usd"])] < 4 and wallets[r["wallet"]] < 8]
+    farm = set()
+    for side in ("buy", "sell"):
+        g = sorted((r for r in rows if r["side"] == side), key=lambda r: r["usd"])
+        j = 0
+        for i in range(len(g)):
+            while g[i]["usd"] > g[j]["usd"] * 1.006:
+                j += 1
+            win = g[j:i + 1]
+            if len(win) >= 4 and len({r["wallet"] for r in win}) >= 3:
+                farm.update(id(r) for r in win)
+    return [r for r in rows if sizes[round(r["usd"])] < 4 and wallets[r["wallet"]] < 8 and id(r) not in farm]
 
 
 def collect(now_ms: int) -> dict:

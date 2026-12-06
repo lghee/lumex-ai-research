@@ -44,7 +44,11 @@ class T(unittest.TestCase):
         self.assertIsNone(rows[0]["progress"])
     def test_drop_bots(self):
         w = lambda i: "BMMvwdb1Qn5E3j3Bx9gUWHDBMoH4hoviZEU9epEjE5v" + "ABCDEFGHJ"[i]
-        same = [{"usd": 674.0 + 1000, "wallet": w(i)} for i in range(4)]
-        real = [{"usd": 2500.0, "wallet": w(5)}, {"usd": 1200.0, "wallet": w(6)}]
+        same = [{"usd": 674.0 + 1000, "wallet": w(i), "side": "buy"} for i in range(4)]
+        real = [{"usd": 2500.0, "wallet": w(5), "side": "buy"}, {"usd": 1200.0, "wallet": w(6), "side": "sell"}]
         self.assertEqual(mr.drop_bots(same + real), real)
+        farm = [{"usd": 7060.0 + i * 3, "wallet": w(i), "side": "buy"} for i in range(4)]
+        self.assertEqual(mr.drop_bots(farm + real), real)
+        three = farm[:3]
+        self.assertEqual(len(mr.drop_bots(three + real)), 5)
 if __name__ == "__main__": unittest.main()
