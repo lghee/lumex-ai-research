@@ -17,8 +17,16 @@ for page in ("https://lumexbot.com/", "https://lumexbot.com/news/", "https://lum
             u = a.get(k)
             if not u or u in seen: continue
             try:
-                b = get(u); f = tempfile.NamedTemporaryFile(delete=False); f.write(b); f.close()
-                dim = subprocess.run(["identify", "-format", "%w %h", f.name + "[0]"], capture_output=True, text=True).stdout.strip(); os.unlink(f.name)
+                b = get(u); import struct
+                if b[:8] == b"\x89PNG\r\n\x1a\n": dim = "%d %d" % struct.unpack(">II", b[16:24])
+                elif b[:4] == b"RIFF" and b[8:12] == b"WEBP": dim = "webp " + str(len(b))
+                else:
+                    i, dim = 2, "jpeg?"
+                    while i < len(b) - 9:
+                        if b[i] != 0xFF: break
+                        mk, ln = b[i + 1], struct.unpack(">H", b[i + 2:i + 4])[0]
+                        if mk in (0xC0, 0xC1, 0xC2): hh, ww = struct.unpack(">HH", b[i + 5:i + 9]); dim = "%d %d" % (ww, hh); break
+                        i += 2 + ln
             except Exception as e: dim = type(e).__name__
             seen[u] = dim
             w, h = (dim.split() + ["0", "0"])[:2] if dim and dim[0].isdigit() else ("0", "0")
