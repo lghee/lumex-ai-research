@@ -6,7 +6,7 @@ import json, re, sys, time, urllib.request, urllib.error, datetime, concurrent.f
 W='https://lumex-ai-research2.kpiplus195.workers.dev/'
 S='symbol=BTCUSDT&coin=BTC&interval=240&tf=4h&limit=50'
 M=['health','live-health','oi-health','derivatives-health','whale-health','archive-health','public-pulse-health','order-flow-live-health',
-   'order-flow-continuity-health','exchange-compare-health','chart-snapshot-health','historical-liquidation-health','hyperliquid-whales-health',
+   'order-flow-continuity-health','exchange-compare-health','chart-snapshot-health','historical-liquidation-health','hyperliquid-whales-health','memecoin-radar-health','github-dispatch-health',
    'lyra-paper-health','legacy-backfill-health','github-binance-health','binance-cloudflare-health','binance-external-health','binance-egress-health',
    'public-pulse','public-heatmap?'+S,'radar','terminal?'+S,'insights?'+S,'liquidity?'+S,'derivatives?'+S,'derivatives-history?'+S,'oi-history?'+S,
    'exchange-compare?'+S,'observed-summary?'+S,'observed-pressure?'+S,'chart-fresh?'+S,'candles?'+S,'news','official-news','events','btc-onchain',
@@ -35,7 +35,7 @@ def walk(o,now,acc,depth=0,path=''):
         t=when(v)
         if t and t<=now+300:
           if acc['new'] is None or t>acc['new'][0]: acc['new']=(t,p)
-      if k in ('error','errors','issues','warning','warnings','reason','state','status','stale','degraded','delivery_delayed') and depth<=2 and not isinstance(v,(dict,list)) or (k in ('issues','errors','warnings') and isinstance(v,list) and v and depth<=2):
+      if k in ('error','errors','errors_24h','active_error_count','issues','warning','warnings','reason','state','status','stale','degraded','delivery_delayed','covered_by') and depth<=2 and not isinstance(v,(dict,list)) or (k in ('issues','errors','warnings') and isinstance(v,list) and v and depth<=2):
         acc['flags'][p]=v if not isinstance(v,list) else v[:6]
       if isinstance(v,list) and depth<=2: acc['lists'][p]=len(v)
       walk(v,now,acc,depth+1,p)

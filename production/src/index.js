@@ -1980,7 +1980,9 @@ export class BtcReserveCollector extends DurableObject{
       return hubReply({ok:true,enabled:this.env.AUTO_WHALE_FETCH==='true',source:state.watchlist_source,
         last_run_ms:state.last_run_ms,last_success_ms:state.last_success_ms,
         watchlist_count:Number(state.watchlist_count||0),
-        accepted:state.accepted,requests:state.requests,errors:state.errors,
+        accepted:state.accepted,requests:state.requests,errors:state.errors,errors_lifetime:true,
+        errors_24h:Object.entries(state.err_hours||{}).filter(([k])=>Number(k)>=Math.floor(Date.now()/3600000)-23).reduce((n,[,v])=>n+v,0),
+        checks_24h:Object.entries(state.req_hours||{}).filter(([k])=>Number(k)>=Math.floor(Date.now()/3600000)-23).reduce((n,[,v])=>n+v,0),
         active_error_count:watch.filter(w=>w.error).length,
         pending_backfill_count:watch.filter(w=>!w.backfill_complete||w.error||w.gap_possible).length,
         last_error:state.error||((watch.some(w=>w.error))?'active_address_failures':''),
@@ -2135,6 +2137,13 @@ export class BtcReserveCollector extends DurableObject{
       const successes=results.filter(r=>r.ok),failures=results.filter(r=>!r.ok);
       state.accepted+=successes.reduce((n,r)=>n+r.accepted,0);
       state.errors+=failures.length;
+      { // Phase 180: hourly buckets so health shows the last 24h, not only the lifetime total.
+        const h=Math.floor(now/3600000),hb={...(state.err_hours||{})},rb={...(state.req_hours||{})};
+        hb[h]=(hb[h]||0)+failures.length;rb[h]=(rb[h]||0)+results.length;
+        for(const k of Object.keys(hb))if(Number(k)<h-23)delete hb[k];
+        for(const k of Object.keys(rb))if(Number(k)<h-23)delete rb[k];
+        state.err_hours=hb;state.req_hours=rb;
+      }
       if(successes.length)state.last_success_ms=now;
       state.error=failures.length?('partial_'+failures.length+'_of_'+take+'_'+failures[0].error):null;
       await this.ctx.storage.put('state',state);
@@ -4645,8 +4654,13 @@ async function hubRoute(request,env){
   if(path==='/market-hub/v1/live-health'&&method==='GET'){
     if(!LIVE_ENABLED(env))return hubReply({ok:true,enabled:false,reason:'collector_disabled',order_execution:false});
     if(!env.MARKET_LIVE_COLLECTOR)return hubReply({ok:false,error:'live_collector_binding_missing'},503);
-    try{return await env.MARKET_LIVE_COLLECTOR.getByName('public-linear').fetch('https://collector/status')}
-    catch(error){return hubReply({ok:false,error:'live_collector_status_unavailable'},503)}
+    try{
+      const res=await env.MARKET_LIVE_COLLECTOR.getByName('public-linear').fetch('https://collector/status');
+      if(!res.ok)return res;
+      const body=await res.json(),gh=await opsReadR2(env,GH_BINANCE_STATUS_KEY);
+      const {annotateBinanceCoverage}=await import('./github-dispatch-plan.mjs');
+      return hubReply(annotateBinanceCoverage(body,gh,Date.now()));
+    }catch(error){return hubReply({ok:false,error:'live_collector_status_unavailable'},503)}
   }
   if(path==='/market-hub/v1/whale-health'&&method==='GET'){
     if(!env.BTC_RESERVE_COLLECTOR)return hubReply({ok:false,error:'whale_collector_binding_missing'},503);
@@ -4951,6 +4965,9 @@ export default{
     if(url.pathname==='/market-hub/v1/memecoin-radar-ingest')
       return import('./memecoin-radar.mjs').then(m=>m.ingestMemecoinOidc(request,env,verifyGithubMemecoinOidc))
         .catch(()=>respond({ok:false,error:'memecoin_ingest_unavailable'},503));
+    if(url.pathname==='/market-hub/v1/github-dispatch-health')
+      return import('./github-dispatch-plan.mjs').then(async m=>respond(await m.dispatchHealth(env)))
+        .catch(()=>respond({ok:false,error:'dispatch_health_unavailable'},503));
     if(url.pathname==='/market-hub/v1/memecoin-radar-health')
       return import('./memecoin-radar.mjs').then(m=>m.memecoinHealthRoute(request,env))
         .catch(()=>respond({ok:false,error:'memecoin_health_unavailable'},503));
@@ -5031,6 +5048,10 @@ export default{
       if(utc.getUTCHours()>0||(utc.getUTCHours()===0&&utc.getUTCMinutes()>=15))
         ctx.waitUntil(marketOpsDaily(env,utc.getTime()).catch(e=>console.error('market_ops_daily_failed',String(e?.message||e).slice(0,120))));
     }
+    // Phase 180: GitHub 예약 실행이 하루 몇 번만 돌아, 읽기 전용 점검·수집 작업을 Worker가 제때 실행 요청합니다.
+    if(controller.cron==='*/5 * * * *'&&env.AUTO_GITHUB_DISPATCH_PLAN!=='false'&&new Date(controller.scheduledTime||Date.now()).getUTCMinutes()%10===0)
+      ctx.waitUntil(import('./github-dispatch-plan.mjs').then(m=>m.dispatchDue(env,Date.now()))
+        .catch(e=>console.warn('github_dispatch_plan_failed',String(e?.message||e).slice(0,60))));
     // Phase 178: 밈코인 레이더 — Worker's own 10-minute collection (GitHub schedule is best effort). Read-only, no keys.
     if(controller.cron==='*/5 * * * *'&&env.AUTO_MEMECOIN_RADAR!=='false'&&new Date(controller.scheduledTime||Date.now()).getUTCMinutes()%10===5)
       ctx.waitUntil(import('./memecoin-radar.mjs').then(m=>m.memecoinCron(env,Date.now()))
