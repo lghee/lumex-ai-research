@@ -14,10 +14,16 @@ const c=parseMemecoinSidecar(body(),NOW);
 assert.equal(c.bonding[0].progress,97.1);assert.equal(c.bonding[0].dex,'pump-fun');assert.equal(c.graduated[0].dex,'pumpswap');
 assert.equal(cleanLabel('<script>alert(1)</script>PEPE',16),'scriptalert1scri');
 assert.equal(cleanLabel('\u0000DOGE‮',16),'DOGE');
-for(const bad of [body({schema:'x'}),body({checked_ms:NOW-3600000}),body({trades:[trade({usd:999})]}),body({trades:[trade({wallet:'0xabc'})]}),
-  body({trades:[trade({side:'long'})]}),body({bonding:[pool({progress:120,complete:false})]}),body({bonding:[pool({progress:50,complete:true})]}),
-  body({graduated:[pool({pool:'not-base58!'})]}),body({trades:Array(241).fill(trade())})])
+for(const bad of [body({schema:'x'}),body({checked_ms:NOW-3600000}),body({trades:Array(241).fill(trade())}),
+  body({graduated:[pool({pool:'x'})],bonding:[pool({progress:120,complete:false}),pool({progress:50,complete:true})],trades:[trade({side:'long'})]})])
   assert.throws(()=>parseMemecoinSidecar(bad,NOW));
+// a single bad row is dropped, the rest is kept (2026-12-09: one emoji-only symbol blocked every run)
+for(const [x,k] of [[{trades:[trade(),trade({usd:999})]},'trades'],[{trades:[trade(),trade({wallet:'0xabc'})]},'trades'],
+  [{bonding:[pool({progress:92,complete:false}),pool({progress:120,complete:false})]},'bonding'],[{graduated:[pool(),pool(),pool({pool:'not-base58!'})]},'graduated']]){
+  const r=parseMemecoinSidecar(body(x),NOW);assert.equal(r.dropped_rows,1);assert.equal(r[k].length,x[k].length-1);
+}
+const emo=parseMemecoinSidecar(body({graduated:[pool({symbol:'🐸🚀',name:'🐸'})],trades:[trade({symbol:'💎'})]}),NOW);
+assert.equal(emo.graduated[0].symbol,'7xjx…7QyM');assert.equal(emo.trades[0].symbol,'7xjx…7QyM');assert.equal(emo.dropped_rows,0);
 // rolling 24h
 const t1=c.trades;const old=[{...t1[0],id:'old',ts_ms:NOW-25*3600000}];
 const merged=mergeTrades([...old,...t1],t1,NOW);assert.equal(merged.length,1);

@@ -16,13 +16,15 @@ export function cleanLabel(v,max){
   const s=v.normalize('NFKC').replace(/[^\p{L}\p{N} $._+&'-]/gu,'').replace(/\s+/g,' ').trim();
   return s.slice(0,max);
 }
+const shortMint=m=>String(m).slice(0,4)+'…'+String(m).slice(-4);
 const num=(v,lo=0,hi=1e13)=>{const n=typeof v==='string'&&v.trim()!==''?Number(v):v;return typeof n==='number'&&Number.isFinite(n)&&n>=lo&&n<=hi?n:null;};
 const sig=n=>n===null?null:Number(n.toPrecision(6));
 
 function cleanPool(p,kind,now){
   if(!p||typeof p!=='object'||Array.isArray(p))throw Error('memecoin_pool_invalid');
   if(!B58.test(String(p.pool))||!B58.test(String(p.mint)))throw Error('memecoin_address_invalid');
-  const symbol=cleanLabel(p.symbol,16);if(!symbol)throw Error('memecoin_symbol_invalid');
+  // Emoji-only or symbol-only names leave nothing after cleaning: show the token address instead of dropping data.
+  const symbol=cleanLabel(p.symbol,16)||shortMint(p.mint);
   const out={pool:p.pool,mint:p.mint,symbol,name:cleanLabel(p.name,40)||symbol,
     dex:kind==='bonding'?'pump-fun':'pumpswap',quote:['SOL','USDC'].includes(p.quote)?p.quote:'기타',
     price_usd:sig(num(p.price_usd,0,1e7)),fdv_usd:sig(num(p.fdv_usd,0,1e12)),reserve_usd:sig(num(p.reserve_usd,0,1e11)),
@@ -41,7 +43,7 @@ function cleanTrade(t,now){
   const usd=num(t.usd,1000,5e7),ts=num(t.ts_ms,now-26*3600000,now+120000);
   if(!SIG.test(String(t.tx))||!B58.test(String(t.wallet))||!B58.test(String(t.pool))||!B58.test(String(t.mint))||
      !['buy','sell'].includes(t.side)||usd===null||ts===null)throw Error('memecoin_trade_fields_invalid');
-  const symbol=cleanLabel(t.symbol,16);if(!symbol)throw Error('memecoin_trade_symbol_invalid');
+  const symbol=cleanLabel(t.symbol,16)||shortMint(t.mint);
   return {id:t.tx+':'+t.wallet+':'+t.side+':'+Math.round(usd),tx:t.tx,wallet:t.wallet,pool:t.pool,mint:t.mint,symbol,
     dex:t.dex==='pump-fun'?'pump-fun':'pumpswap',side:t.side,usd:Math.round(usd),ts_ms:ts};
 }
@@ -52,10 +54,13 @@ export function parseMemecoinSidecar(body,now=Date.now()){
   if(!Array.isArray(body.graduated)||!Array.isArray(body.bonding)||!Array.isArray(body.trades)||
      body.graduated.length>24||body.bonding.length>24||body.trades.length>240)throw Error('memecoin_sizes_invalid');
   const sources=body.sources&&typeof body.sources==='object'?body.sources:{};
-  return {run_id:String(body.run_id),checked_ms:checked,
-    graduated:body.graduated.map(p=>cleanPool(p,'graduated',now)),
-    bonding:body.bonding.map(p=>cleanPool(p,'bonding',now)).sort((a,b)=>b.progress-a.progress),
-    trades:body.trades.map(t=>cleanTrade(t,now)),
+  // One malformed row is dropped and counted; it never blocks the rest of the batch.
+  let dropped=0;const keep=(rows,fn)=>rows.flatMap(r=>{try{return [fn(r)]}catch{dropped++;return []}});
+  const graduated=keep(body.graduated,p=>cleanPool(p,'graduated',now)),bonding=keep(body.bonding,p=>cleanPool(p,'bonding',now)),trades=keep(body.trades,t=>cleanTrade(t,now));
+  const total=body.graduated.length+body.bonding.length+body.trades.length;
+  if(total&&dropped>total/2)throw Error('memecoin_rows_mostly_invalid');
+  return {run_id:String(body.run_id),checked_ms:checked,dropped_rows:dropped,
+    graduated,bonding:bonding.sort((a,b)=>b.progress-a.progress),trades,
     sources:{geckoterminal:sources.geckoterminal==='ok'?'ok':'partial',solana_rpc:sources.solana_rpc==='ok'?'ok':'partial'}};
 }
 /** Rolling 24h: dedupe, newest first, cap. */
