@@ -100,6 +100,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if grep -q '"LUMEX_PAUSED": "true"' production/wrangler.jsonc; then echo "Worker paused by operator (LUMEX_PAUSED) - data checks skipped"; exit 0; fi
           URL="${LUMEX_WORKER_URL:-https://lumex-ai-research2.kpiplus195.workers.dev}"
           URL="${URL%/}/market-hub/v1/chart-snapshot-health"
           for attempt in 1 2 3 4 5; do
@@ -128,6 +129,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if grep -q '"LUMEX_PAUSED": "true"' production/wrangler.jsonc; then echo "Worker paused by operator (LUMEX_PAUSED) - data checks skipped"; exit 0; fi
           URL="${LUMEX_WORKER_URL:-https://lumex-ai-research2.kpiplus195.workers.dev}"
           status="$(curl --silent --show-error --max-time 25 --output /tmp/phase33-anon.json --write-out '%{http_code}' "${URL%/}/market-hub/v1/order-flow-live-health")"
           if [[ "$status" != 401 ]]; then
@@ -140,6 +142,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if grep -q '"LUMEX_PAUSED": "true"' production/wrangler.jsonc; then echo "Worker paused by operator (LUMEX_PAUSED) - data checks skipped"; exit 0; fi
           URL="${LUMEX_WORKER_URL:-https://lumex-ai-research2.kpiplus195.workers.dev}"
           URL="${URL%/}"
           curl --fail --silent --show-error --max-time 25 "$URL/market-hub/v1/binance-container-image-health" |
