@@ -1,0 +1,42 @@
+name: LUMEX R2 export (operator, read-only)
+
+# Cloudflare 정리(2026-12): R2 자료를 워드프레스로 옮기기 위해 내려받습니다.
+# 읽기만 합니다. 아무것도 지우거나 바꾸지 않습니다. 결과는 이 실행의 비공개 아티팩트(3일 보관)로만 남습니다.
+on:
+  workflow_dispatch:
+    inputs:
+      prefix:
+        description: 'R2 key prefix (e.g. paper-league/v1/)'
+        required: true
+        default: 'paper-league/v1/'
+      max_mb:
+        description: 'stop after this many MB'
+        required: false
+        default: '400'
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      BUCKET: lumex-ai-data
+      PREFIX: ${{ inputs.prefix }}
+      MAX_MB: ${{ inputs.max_mb }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Download objects
+        run: node scripts/r2-export.mjs out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r2-export
+          path: out
+          retention-days: 3
+          if-no-files-found: error
