@@ -2012,6 +2012,11 @@ export class BtcReserveCollector extends DurableObject{
         index_rows:ready.index_rows,source_rows:ready.source_rows},503);
       const u=new URL(request.url),coin=String(u.searchParams.get('coin')||'');
       try{
+        // 20261211 cost fix: the 30-day archive aggregate reads every archived
+        // event of the coin; the archive changes only by backfill, so 10 min.
+        const memo=this.liqMemo??=new Map(),mk=coin+':'+u.searchParams.get('days'),hit=memo.get(mk);
+        if(path.endsWith('timeline')&&hit&&now-hit.at<600000)return hubReply(hit.value);
+        if(path.endsWith('timeline')){const value=archivedLiqTimeline(this.ctx.storage.sql,coin,Number(u.searchParams.get('days')),now);if(memo.size>16)memo.clear();memo.set(mk,{at:now,value});return hubReply(value);}
         return hubReply(path.endsWith('timeline')?
           archivedLiqTimeline(this.ctx.storage.sql,coin,Number(u.searchParams.get('days')),now):
           archivedLiqReplay(this.ctx.storage.sql,coin,
@@ -3876,11 +3881,28 @@ export class MarketEventHub extends DurableObject{
     if(!columns.some(col=>col.name==='rollup_done'))
       this.ctx.storage.sql.exec("ALTER TABLE hub_events ADD COLUMN rollup_done INTEGER NOT NULL DEFAULT 0");
     this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS hub_events_rollup_pending ON hub_events(rollup_done,ts)");
+    // 20261211 cost fix: Durable Object SQLite bills every row a query touches.
+    // `archived=0` had no index, so the 15-30s alarm walked the whole hot table
+    // (millions of rows) twice per run. This partial index only holds the few
+    // not-yet-archived rows, so archive/pending checks read a handful of rows.
+    this.ctx.storage.sql.exec("CREATE INDEX IF NOT EXISTS hub_events_unarchived ON hub_events(ts) WHERE archived=0");
+    this.memo=new Map();this.lastCleanupMs=0;
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS hub_hourly(bucket INTEGER NOT NULL,kind TEXT NOT NULL,source TEXT NOT NULL,side TEXT NOT NULL,events INTEGER NOT NULL,quantity REAL NOT NULL,first_ts INTEGER NOT NULL,last_ts INTEGER NOT NULL,PRIMARY KEY(bucket,kind,source,side))");
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS hub_meta(key TEXT PRIMARY KEY, value INTEGER NOT NULL)");
     // Conservative coverage watermark: do not infer a complete 30-day
     // historical index from a ledger that previously expired after 14d.
 
+  }
+  // Short in-memory cache for read-only aggregate endpoints. Each call of the
+  // 30-day timeline / readiness count reads every hot liquidation row, so a
+  // burst of WordPress page views must not repeat that scan within the TTL.
+  cached(key,ttlMs,build){
+    const now=Date.now(),hit=this.memo.get(key);
+    if(hit&&now-hit.at<ttlMs)return hit.value;
+    const value=build();
+    if(this.memo.size>64)this.memo.clear();
+    this.memo.set(key,{at:now,value});
+    return value;
   }
   longHistoryStart(){
     const rows=this.ctx.storage.sql.exec("SELECT value FROM hub_meta WHERE key='long_history_started_ms'").toArray();
@@ -4063,7 +4085,7 @@ export class MarketEventHub extends DurableObject{
     }
     if(u.pathname==='/long-history-readiness'&&request.method==='GET'){
       const now=Date.now(),started=this.longHistoryStart(),days=(now-started)/86400000;
-      const old=this.ctx.storage.sql.exec("SELECT MIN(ts) AS oldest_ms, MAX(ts) AS latest_ms, COUNT(*) AS rows FROM hub_events WHERE kind='liquidation'").toArray()[0]||{};
+      const old=this.cached('readiness',600000,()=>this.ctx.storage.sql.exec("SELECT MIN(ts) AS oldest_ms, MAX(ts) AS latest_ms, COUNT(*) AS rows FROM hub_events WHERE kind='liquidation'").toArray()[0]||{});
       return hubReply({ok:true,schema:'lumex_long_history_readiness_v1',
         generated_ms:now,watermark_ms:started,retention_days:HUB_LONG_RETENTION_DAYS,
         minimum_days_for_30d:30,watermark_age_days:Number(days.toFixed(3)),
@@ -4074,12 +4096,12 @@ export class MarketEventHub extends DurableObject{
     }
     if(u.pathname==='/observed-summary'&&request.method==='GET'){
       const hours=Number(u.searchParams.get('hours'));
-      try{return hubReply({...observedLegacySummary(this.ctx.storage.sql,hours),symbol:u.searchParams.get('symbol')})}
+      try{return hubReply({...this.cached('summary:'+hours,30000,()=>observedLegacySummary(this.ctx.storage.sql,hours)),symbol:u.searchParams.get('symbol')})}
       catch{return hubReply({ok:false,error:'observed_summary_unavailable'},503)}
     }
     if(u.pathname==='/observed-timeline'&&request.method==='GET'){
       const days=Number(u.searchParams.get('days'));
-      try{return hubReply({...observedTimelineSummary(this.ctx.storage.sql,days,Date.now(),this.longHistoryStart()),symbol:u.searchParams.get('symbol')})}
+      try{return hubReply({...this.cached('timeline:'+days,days===1?120000:days===7?600000:900000,()=>observedTimelineSummary(this.ctx.storage.sql,days,Date.now(),this.longHistoryStart())),symbol:u.searchParams.get('symbol')})}
       catch{return hubReply({ok:false,error:'observed_timeline_unavailable'},503)}
     }
     if(u.pathname==='/insights'&&request.method==='GET'){
@@ -4129,14 +4151,37 @@ export class MarketEventHub extends DurableObject{
             httpMetadata:{contentType:'application/x-ndjson'}});
           for(const r of batch)this.ctx.storage.sql.exec('UPDATE hub_events SET archived=1 WHERE id=?',r.id);
         }
-        // Only hot index expires; immutable R2 event batches retain historical evidence.
-        const clock=Date.now();
-        this.ctx.storage.sql.exec("DELETE FROM hub_events WHERE archived=1 AND rollup_done=1 AND kind NOT IN ('liquidation','whale_transfer') AND ts<?",clock-HUB_SHORT_RETENTION_DAYS*86400000);
-        this.ctx.storage.sql.exec("DELETE FROM hub_events WHERE archived=1 AND rollup_done=1 AND kind IN ('liquidation','whale_transfer') AND ts<?",clock-HUB_LONG_RETENTION_DAYS*86400000);
       }catch(e){console.error('market_hub_archive_error',safeError(e));}
     }
-    const pending=this.ctx.storage.sql.exec('SELECT id FROM hub_events WHERE archived=0 OR rollup_done=0 LIMIT 1').toArray();
-    if(pending.length||moreRollup)await this.ctx.storage.setAlarm(Date.now()+30000);
+    this.expireHotIndex();
+    // Two index-backed probes instead of `archived=0 OR rollup_done=0`, which
+    // SQLite answers with a full table scan whenever nothing is pending.
+    const pending=this.ctx.storage.sql.exec('SELECT 1 AS p FROM hub_events WHERE archived=0 LIMIT 1').toArray().length||
+      this.ctx.storage.sql.exec('SELECT 1 AS p FROM hub_events WHERE rollup_done=0 LIMIT 1').toArray().length;
+    if(pending||moreRollup)await this.ctx.storage.setAlarm(Date.now()+30000);
+  }
+
+  // Only hot index expires; immutable R2 event batches retain historical evidence.
+  // Per kind through hub_events_kind_time, every 10 minutes (every minute while
+  // a backlog remains), up to 20,000 rows per kind, so the scan touches only
+  // rows that are actually deleted.
+  // (`+archived`/`+rollup_done` keep SQLite from picking the rollup index,
+  // which would walk every older row of every kind on each run.)
+  expireHotIndex(now=Date.now()){
+    if(now-this.lastCleanupMs<600000)return 0;
+    this.lastCleanupMs=now;let removed=0,backlog=false;
+    try{
+      for(const kind of HUB_KINDS){
+        const days=kind==='liquidation'||kind==='whale_transfer'?HUB_LONG_RETENTION_DAYS:HUB_SHORT_RETENTION_DAYS;
+        this.ctx.storage.sql.exec(
+          'DELETE FROM hub_events WHERE id IN (SELECT id FROM hub_events WHERE kind=? AND ts<? AND +archived=1 AND +rollup_done=1 LIMIT 20000)',
+          kind,now-days*86400000);
+        const more=this.ctx.storage.sql.exec('SELECT 1 AS p FROM hub_events WHERE kind=? AND ts<? LIMIT 1',kind,now-days*86400000).toArray().length;
+        if(more)backlog=true;
+      }
+    }catch(e){console.error('market_hub_expire_error',safeError(e));}
+    if(backlog)this.lastCleanupMs=now-540000;   // next pass in ~1 minute
+    return backlog;
   }
 
   rollupPending(){
