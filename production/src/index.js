@@ -1970,6 +1970,7 @@ export class BtcReserveCollector extends DurableObject{
       coverage:'confirmed BTC address net changes only;not exchange-wide flows'};
   }
   async fetch(request){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'fetch');
     const path=new URL(request.url).pathname;
     if(path==='/status'){
       const state=await this.state(),active=new Set(state.active_addresses||Object.keys(state.addresses||{})),
@@ -2212,6 +2213,7 @@ export class MarketLiveCollector extends DurableObject{
       sink:'MarketEventHub_R2_archive',order_execution:false,ts:new Date(now).toISOString()};
   }
   async fetch(request){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'fetch');
     const path=new URL(request.url).pathname;
     if(path==='/status')return hubReply(this.safeStatus());
     if(path==='/ensure'){
@@ -2459,6 +2461,7 @@ export class MarketLiveCollector extends DurableObject{
     }finally{this.flushRunning=false;}
   }
   async alarm(){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'alarm');
     if(!LIVE_ENABLED(this.env))return;
     const now=Date.now();
     for(const source of ['gate','bybit',...(BINANCE_LIQ_ENABLED(this.env)?['binance']:[])]){
@@ -3909,6 +3912,7 @@ export class MarketEventHub extends DurableObject{
     return Number(rows[0]?.value||Date.now());
   }
   async fetch(request){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'fetch');
     const u=new URL(request.url);
     if(u.pathname==='/ws'){
       if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return hubReply({ok:false,error:'websocket_required'},426);
@@ -4135,6 +4139,7 @@ export class MarketEventHub extends DurableObject{
     return hubReply({ok:false,error:'not_found'},404);
   }
   async alarm(){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'alarm');
     const moreRollup=this.rollupPending();
     const rows=this.ctx.storage.sql.exec('SELECT id,kind,source,ts,payload FROM hub_events WHERE archived=0 ORDER BY ts ASC LIMIT 300').toArray();
     if(rows.length){
@@ -4904,6 +4909,7 @@ async function hubRoute(request,env){
 export class LyraPaperRunner extends DurableObject{
   constructor(ctx,env){super(ctx,env);this.inflight=null;}
   async fetch(request){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'fetch');
     const path=new URL(request.url).pathname;
     if(path==='/health'&&request.method==='GET'){
       try{
@@ -4941,6 +4947,7 @@ export class ResearchContainer extends DurableObject{
     if(ctx.container?.running)void ctx.blockConcurrencyWhile(()=>ctx.container.setInactivityTimeout(120000));
   }
   async fetch(request){
+    if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'fetch');
     const container=this.ctx.container;if(!container)throw Error('container_binding_missing');
     const path=new URL(request.url).pathname;
     // Only publicly expose booleans; never leak image digests, keys or paths.
@@ -5004,8 +5011,28 @@ export class ResearchContainer extends DurableObject{
     throw Error('container_start_timeout');
   }
 }
+// 20261211 operator decision: stop every Cloudflare cost now and move collection
+// to WordPress cron. LUMEX_PAUSED="true" (wrangler vars) makes the Worker inert:
+// no cron work, no queue work, every Durable Object deletes its alarm and closes
+// its sockets, and every route answers 503 paused (except /health). R2 data is
+// kept untouched so it can be exported to WordPress before deletion.
+export function lumexPaused(env){return env?.LUMEX_PAUSED==='true';}
+async function lumexPausedDo(ctx,kind){
+  try{await ctx.storage.deleteAlarm();}catch{}
+  try{for(const ws of ctx.getWebSockets?.()||[]){try{ws.close(1012,'paused');}catch{}}}catch{}
+  try{if(ctx.container?.running)await ctx.container.destroy();}catch{}
+  if(kind==='alarm')return;
+  return new Response(JSON.stringify({ok:false,error:'paused',paused:true}),{status:503,
+    headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+}
 export default{
   async fetch(request,env){
+    if(lumexPaused(env)){
+      const path=new URL(request.url).pathname;
+      if(path==='/health'||path==='/market-hub/v1/health')
+        return new Response(JSON.stringify({ok:true,version:'1.3.1',paused:true,collection:'stopped_by_operator'}),{status:200,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+      return new Response(JSON.stringify({ok:false,error:'paused',paused:true}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+    }
     const url=new URL(request.url);
     if(url.pathname==='/market-hub/v1/memecoin-radar-ingest')
       return import('./memecoin-radar.mjs').then(m=>m.ingestMemecoinOidc(request,env,verifyGithubMemecoinOidc))
@@ -5076,6 +5103,7 @@ export default{
     return respond({ok:false,error:'not_found'},404);
   },
   async scheduled(controller,env,ctx){
+    if(lumexPaused(env))return;
     // Independent public 15m chart collector, separate from AUTO_FETCH/research.
     if(controller.cron==='* * * * *'&&env.AUTO_PUBLIC_CHARTS==='true')
       ctx.waitUntil(import('./public-chart-fresh.js').then(m=>m.collectFreshPublicCharts(env,Date.now())).catch(e=>
@@ -5248,6 +5276,7 @@ export default{
     }
   },
   async queue(batch,env){
+    if(lumexPaused(env)){for(const message of batch.messages)message.ack();return;}
     for(const message of batch.messages){
       try{const result=await processJob(env,message.body);console.info('lumex_queue_result',JSON.stringify({kind:message.body?.kind,result}));message.ack();}
       catch(error){const reason=safeError(error);console.error('lumex_queue_error',reason);message.retry({delaySeconds:Math.min(600,60*(Number(message.attempts)||1))});}
@@ -5266,6 +5295,6 @@ export class OrderFlowLiveCollector extends DurableObject {
     }
     return this.flow;
   }
-  async fetch(request){return (await this.handler()).fetch(request);}
-  async alarm(){return (await this.handler()).alarm();}
+  async fetch(request){if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'fetch');return (await this.handler()).fetch(request);}
+  async alarm(){if(this.env?.LUMEX_PAUSED==='true')return lumexPausedDo(this.ctx,'alarm');return (await this.handler()).alarm();}
 }

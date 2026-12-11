@@ -98,12 +98,10 @@
     ]
   },
   "triggers": {
-    "crons": [
-      "* * * * *",
-      "*/5 * * * *"
-    ]
+    "crons": []
   },
   "vars": {
+    "LUMEX_PAUSED": "true",
     "LUMEX_SITE_URL": "https://lumexbot.com",
     "AUTO_LIVE_STREAM": "true",
     "AUTO_PUBLIC_CHARTS": "true",
