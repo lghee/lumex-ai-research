@@ -5029,6 +5029,8 @@ export default{
   async fetch(request,env){
     if(lumexPaused(env)){
       const path=new URL(request.url).pathname;
+      // 2026-12-11: read-only R2 export for the WordPress migration stays reachable while paused (token only).
+      if(path.startsWith('/export/v1/'))return import('./r2-export.mjs').then(m=>m.serveExport(request,env)).catch(()=>new Response(JSON.stringify({ok:false,error:'export_failed'}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}}));
       if(path==='/health'||path==='/market-hub/v1/health')
         return new Response(JSON.stringify({ok:true,version:'1.3.1',paused:true,collection:'stopped_by_operator'}),{status:200,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
       return new Response(JSON.stringify({ok:false,error:'paused',paused:true}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
