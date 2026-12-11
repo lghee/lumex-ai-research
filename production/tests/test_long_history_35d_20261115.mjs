@@ -21,7 +21,8 @@ assert.equal(observedTimelineSummary(fake,7,now,now).coverage_complete,true);
 assert.equal(observedTimelineSummary(fake,7,now,now).covered_days,7);
 const workerCode=raw;
 assert(workerCode.includes('HUB_LONG_RETENTION_DAYS=35'));
-assert(workerCode.includes("kind NOT IN ('liquidation','whale_transfer')"));
-assert(workerCode.includes("kind IN ('liquidation','whale_transfer')"));
+// 20261211: expiry runs per kind (index-backed); liquidation/whale keep 35d, others 14d.
+assert(workerCode.includes("kind==='liquidation'||kind==='whale_transfer'?HUB_LONG_RETENTION_DAYS:HUB_SHORT_RETENTION_DAYS"));
+assert(workerCode.includes('HUB_SHORT_RETENTION_DAYS=14'));
 assert(workerCode.includes("INSERT OR IGNORE INTO hub_meta(key,value) VALUES ('long_history_started_ms',?)"));
 console.log('PASS long-history warm-up gate, 35d retention policy, 30d no premature cutover');
