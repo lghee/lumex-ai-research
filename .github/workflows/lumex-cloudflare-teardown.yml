@@ -42,6 +42,10 @@ jobs:
           echo "## containers"; wrangler containers list 2>&1 | grep -v -i token || true
           echo "## queues"; wrangler queues list 2>&1 | grep -i lumex || true
           echo "## R2 lifecycle"; wrangler r2 bucket lifecycle list lumex-ai-data 2>&1 || true
+      - name: Remove the Worker from the queue consumers (Cloudflare refuses to delete a consumer Worker)
+        if: ${{ inputs.mode == 'teardown' }}
+        continue-on-error: true
+        run: yes | wrangler queues consumer remove lumex-research-jobs lumex-ai-research2 2>&1
       - name: Delete Worker lumex-ai-research2 (and its Durable Objects)
         if: ${{ inputs.mode == 'teardown' }}
         continue-on-error: true
@@ -55,7 +59,7 @@ jobs:
         continue-on-error: true
         run: |
           out="$(wrangler containers list 2>&1 || true)"
-          ids="$(printf '%s\n' "$out" | grep -i -E 'lumex|researchcontainer' | grep -o -E '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | sort -u)"
+          ids="$(printf '%s\n' "$out" | grep -i -E 'lumex|researchcontainer' | grep -o -E '[0-9a-f]{32}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | sort -u)"
           if [ -z "$ids" ]; then echo "no LUMEX container application listed (already removed with the Worker)"; exit 0; fi
           for id in $ids; do echo "deleting container application $id"; yes | wrangler containers delete "$id" 2>&1 || true; done
       - name: Delete queues
@@ -75,4 +79,5 @@ jobs:
         run: |
           echo "## containers"; wrangler containers list 2>&1 | grep -v -i token || true
           echo "## queues"; wrangler queues list 2>&1 | grep -i lumex || echo "no lumex queues"
+          echo "## workers"; for w in lumex-ai-research2 lumex-ai-research; do wrangler deployments list --name "$w" >/dev/null 2>&1 && echo "$w still exists" || echo "$w gone"; done
           echo "## R2 lifecycle"; wrangler r2 bucket lifecycle list lumex-ai-data 2>&1 || true
