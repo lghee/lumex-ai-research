@@ -1,0 +1,78 @@
+# LUMEX Cloudflare teardown (operator decision 2026-12-11, final confirmation 2026-12-12).
+# Manual only. Deletes ONLY the LUMEX resources below; other projects in the account
+# (quant-terminal, moonsurvivor, wickvixen-x-cron, reploco-ai-style-worker, R2 clonewatch/arnoa/
+# quant-terminal-archive/reploco, D1 databases) and DNS are never touched.
+#   mode=teardown : Workers lumex-ai-research2 (+ its Durable Objects) and lumex-ai-research,
+#                   the LUMEX container application, queues lumex-research-jobs/-dead,
+#                   and a lifecycle rule that expires every object in R2 lumex-ai-data after 1 day.
+#   mode=bucket   : delete the (by then empty) R2 bucket lumex-ai-data.
+# No secret values are printed. Irreversible.
+name: LUMEX Cloudflare teardown
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "teardown | bucket"
+        required: true
+        default: teardown
+      confirmation:
+        description: "Type DELETE_LUMEX_CLOUDFLARE"
+        required: true
+permissions:
+  contents: read
+jobs:
+  teardown:
+    if: ${{ inputs.confirmation == 'DELETE_LUMEX_CLOUDFLARE' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: "false"
+      CI: "true"
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install wrangler
+        run: npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/w" wrangler@4 >/dev/null && echo "$RUNNER_TEMP/w/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Before
+        continue-on-error: true
+        run: |
+          wrangler --version
+          echo "## containers"; wrangler containers list 2>&1 | grep -v -i token || true
+          echo "## queues"; wrangler queues list 2>&1 | grep -i lumex || true
+          echo "## R2 lifecycle"; wrangler r2 bucket lifecycle list lumex-ai-data 2>&1 || true
+      - name: Delete Worker lumex-ai-research2 (and its Durable Objects)
+        if: ${{ inputs.mode == 'teardown' }}
+        continue-on-error: true
+        run: yes | wrangler delete --name lumex-ai-research2 --force 2>&1
+      - name: Delete old Worker lumex-ai-research
+        if: ${{ inputs.mode == 'teardown' }}
+        continue-on-error: true
+        run: yes | wrangler delete --name lumex-ai-research --force 2>&1
+      - name: Delete LUMEX container application(s)
+        if: ${{ inputs.mode == 'teardown' }}
+        continue-on-error: true
+        run: |
+          out="$(wrangler containers list 2>&1 || true)"
+          ids="$(printf '%s\n' "$out" | grep -i -E 'lumex|researchcontainer' | grep -o -E '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | sort -u)"
+          if [ -z "$ids" ]; then echo "no LUMEX container application listed (already removed with the Worker)"; exit 0; fi
+          for id in $ids; do echo "deleting container application $id"; yes | wrangler containers delete "$id" 2>&1 || true; done
+      - name: Delete queues
+        if: ${{ inputs.mode == 'teardown' }}
+        continue-on-error: true
+        run: |
+          for q in lumex-research-jobs lumex-research-dead; do echo "queue $q"; yes | wrangler queues delete "$q" 2>&1 || true; done
+      - name: Expire every object in R2 lumex-ai-data after 1 day
+        if: ${{ inputs.mode == 'teardown' }}
+        continue-on-error: true
+        run: yes | wrangler r2 bucket lifecycle add lumex-ai-data --name lumex-expire-all --expire-days 1 --force 2>&1
+      - name: Delete the empty R2 bucket lumex-ai-data
+        if: ${{ inputs.mode == 'bucket' }}
+        run: yes | wrangler r2 bucket delete lumex-ai-data 2>&1
+      - name: After
+        continue-on-error: true
+        run: |
+          echo "## containers"; wrangler containers list 2>&1 | grep -v -i token || true
+          echo "## queues"; wrangler queues list 2>&1 | grep -i lumex || echo "no lumex queues"
+          echo "## R2 lifecycle"; wrangler r2 bucket lifecycle list lumex-ai-data 2>&1 || true
